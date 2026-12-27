@@ -20,6 +20,21 @@ jobs:
           CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
           ls -la $CLIENT || exit 0
           $CLIENT --help 2>&1 | head -80 | while IFS= read -r l; do echo "::notice title=help::$l"; done
+      - name: Activate Personal licence with credentials (--activate-ulf)
+        if: always()
+        env:
+          U: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          mkdir -p /tmp/lic
+          $CLIENT --activate-ulf --username "$U" --password "$P" --include-personal --verbose \
+            >> /tmp/lic/ulf.log 2>&1 || true
+          echo "--- ulf on disk? ---" | tee -a /tmp/lic/ulf.log
+          ls -la /root/.local/share/unity3d/Unity/ 2>&1 | tee -a /tmp/lic/ulf.log
+          find / -name "*.ulf" -maxdepth 6 2>/dev/null | tee -a /tmp/lic/ulf.log
+          tail -25 /tmp/lic/ulf.log | while IFS= read -r l; do echo "::notice title=ulf::$l"; done
+
       - name: Try direct personal activation with credentials
         if: always()
         env:
