@@ -1,0 +1,40 @@
+name: unity-license-request
+
+# One-time, mobile-friendly Unity Personal licence setup.
+# Produces a Unity_v*.alf activation file as an artifact. The collaborator downloads it on their
+# phone, exchanges it at https://license.unity3d.com/manual for a .ulf file, and pastes the .ulf
+# text into the UNITY_LICENSE repository secret. No PC and no Unity Hub required.
+#
+# Verified status: NOT YET VERIFIED. If the action is unavailable upstream, the fallback is a
+# one-time Unity Hub activation on any borrowed PC (see docs/BUILD_SETUP.md).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  request-activation-file:
+    name: Request .alf activation file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show pinned editor version
+        run: |
+          if [ -f ProjectSettings/ProjectVersion.txt ]; then cat ProjectSettings/ProjectVersion.txt;
+          else echo "::warning::no ProjectSettings/ProjectVersion.txt yet"; fi
+
+      - name: Request activation file
+        id: alf
+        uses: game-ci/unity-request-activation-file@v2
+        with:
+          unityVersion: 6000.0.58f1
+
+      - name: Upload .alf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-activation-file
+          path: ${{ steps.alf.outputs.filePath }}
+          if-no-files-found: error
