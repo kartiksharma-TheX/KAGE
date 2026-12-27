@@ -31,6 +31,12 @@ REQUIRED_PUBLIC = [
     "save-systems", "audio-design", "shader-programming", "level-design",
     "input-systems", "game-ui-ux", "camera-systems", "performance-optimization",
     "puzzle", "visual-novel", "game-loop",
+    # Official Unity Technologies skills + production art/orchestration collections
+    "unity-pipeline", "unity-cli", "unity-package-management", "urp-postprocessing",
+    "analyze-profiler-captures", "blender-core", "blender-character-rigging",
+    "blender-facial-shapekeys", "blender-pbr-materials", "blender-retopology-uv",
+    "photorealistic-materials", "multi-agent-orchestrator", "unity-export",
+    "horror-style", "vfx-fx", "character-artist",
 ]
 
 # KAGE project-local skills (Asset Pack section 2) that we must author ourselves.
@@ -40,7 +46,8 @@ REQUIRED_KAGE = [
     "kage-asset-license-auditor", "kage-asset-scout", "kage-character-production",
     "kage-procedural-audio", "kage-voice-localization", "kage-urp-rendering",
     "kage-android-performance", "kage-pc-release", "kage-gameplay-qa",
-    "kage-cinematic-pipeline", "kage-build-evidence",
+    "kage-cinematic-pipeline", "kage-build-evidence", "kage-parallel-workstreams",
+    "kage-mobile-operator",
 ]
 
 # Engines that must not leak into the Unity implementation path.
@@ -125,6 +132,14 @@ def main() -> int:
             + ", ".join(off_path)
         )
 
+    manual = {}
+    manual_path = os.path.join(ROOT, "skills-manual.json")
+    if os.path.isfile(manual_path):
+        manual = json.load(open(manual_path, encoding="utf-8")).get("skills", {})
+        for name in manual:
+            if name not in skills:
+                failures.append(f"manual-locked skill '{name}' missing from disk")
+
     total = len(skills)
     if total > 500:
         failures.append(f"skill count {total} exceeds the 500 ceiling")
@@ -145,6 +160,7 @@ def main() -> int:
         f"| Installed SKILL.md files | {total} |",
         f"| Public collection | {total - len(kage)} |",
         f"| KAGE project-local | {len(kage)} |",
+        f"| Manually cherry-picked (recorded) | {len(manual)} |",
         f"| Pinned source commit | `{commit}` |",
         f"| Router present | {'yes' if 'router' in skills else 'no'} |",
         f"| Required public skills found | {sum(1 for r in REQUIRED_PUBLIC if r in skills)}/{len(REQUIRED_PUBLIC)} |",
