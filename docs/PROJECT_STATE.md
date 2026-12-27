@@ -4,7 +4,7 @@ Updated: 2026-12-27 · Branch: `arena/353b7766-kage` · Phase: **1 complete (fou
 
 ## Done and verified
 - Repository audit + environment audit → `docs/PHASE01_AUDIT.md`
-- **196 skills** installed: 83 gamedev pack + 39 official Unity Technologies + 28 Blender
+- **199 skills** installed: 83 gamedev pack + 39 official Unity Technologies + 28 Blender
   production + 27 cherry-picked horror/character/cinematography + photorealistic-materials +
   multi-agent-orchestrator + 17 KAGE-local → `python3 tools/verify_skills.py` **PASS**
 - Licence-gated asset pipeline working: 10 CC0 recordings fetched, screened, hashed
