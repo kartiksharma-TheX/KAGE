@@ -5,11 +5,17 @@ name: unity-license-request
 # phone, exchanges it at https://license.unity3d.com/manual for a .ulf file, and pastes the .ulf
 # text into the UNITY_LICENSE repository secret. No PC and no Unity Hub required.
 #
+# Triggered by push to this file while work lives on a feature branch (workflow_dispatch
+# only appears once a workflow exists on the default branch).
 # Verified status: NOT YET VERIFIED. If the action is unavailable upstream, the fallback is a
 # one-time Unity Hub activation on any borrowed PC (see docs/BUILD_SETUP.md).
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/unity-license-request.yml"
+      - "docs/BUILD_SETUP.md"
 
 permissions:
   contents: read
