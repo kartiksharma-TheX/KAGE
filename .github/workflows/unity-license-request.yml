@@ -37,17 +37,38 @@ jobs:
           java -version 2>&1 | head -2 || true
 
       - name: Create manual activation file
+        id: create
         run: |
-          set -x
           mkdir -p /tmp/alf
-          unity-editor -batchmode -nographics -createManualActivationFile \
-            -logFile /tmp/alf/unity.log || true
-          echo "--- files created ---"
-          ls -la ./*.alf /tmp/alf/*.alf 2>/dev/null || true
-          cp ./*.alf /tmp/alf/ 2>/dev/null || true
-          echo "--- log tail ---"
-          tail -40 /tmp/alf/unity.log 2>/dev/null || true
-          test -n "$(ls -A /tmp/alf/*.alf 2>/dev/null)" || { echo "::error::no .alf produced"; exit 1; }
+          try_variant() {
+            desc="$1"; shift
+            echo "=== trying: $desc" | tee -a /tmp/alf/attempts.log
+            xvfb-run -a "$@" >> /tmp/alf/attempts.log 2>&1 || echo "exit=$?" >> /tmp/alf/attempts.log
+            ls -la ./*.alf 2>/dev/null && { cp ./*.alf /tmp/alf/ 2>/dev/null; rm -f ./*.alf; return 0; }
+            return 1
+          }
+          which unity-editor >> /tmp/alf/attempts.log 2>&1
+          unity-editor -version >> /tmp/alf/attempts.log 2>&1 || true
+
+          try_variant "plain" unity-editor -batchmode -nographics -createManualActivationFile -logFile - \
+            || try_variant "with project" unity-editor -batchmode -nographics -createManualActivationFile \
+                 -projectPath "$GITHUB_WORKSPACE" -logFile - \
+            || try_variant "licensing client" /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client \
+                 --create-manual-activation-file --output /tmp/alf \
+            || true
+
+          echo "--- produced ---"; ls -la /tmp/alf/*.alf 2>/dev/null || echo "none"
+
+      - name: Publish diagnosis as annotations (agent cannot read logs/artifacts)
+        if: always()
+        run: |
+          echo "=== attempts log (last 40 lines) ==="
+          tail -40 /tmp/alf/attempts.log 2>/dev/null | while IFS= read -r line; do
+            echo "::error title=alf-diagnosis::$line"
+          done
+          ls -la /tmp/alf 2>/dev/null | tail -15 | while IFS= read -r line; do
+            echo "::notice title=alf-files::$line"
+          done
 
       - name: Upload .alf
         uses: actions/upload-artifact@v4
