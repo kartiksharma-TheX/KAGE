@@ -1,86 +1,54 @@
 name: unity-license-request
-
-# Phone-only Unity Personal licence setup, step 2 of 2.
-# Unity itself emits a manual activation file (.alf) in -batchmode without any licence:
-#   unity-editor -batchmode -nographics -createManualActivationFile
-# We bypass game-ci/unity-request-activation-file (fails on Unity 6) and run the editor wrapper
-# inside the official GameCI image directly.
-#
-# Then: download the .alf artifact -> https://license.unity3d.com/manual -> choose Unity Personal
-# -> download .ulf -> paste its full XML into the UNITY_LICENSE repository secret.
-
 on:
   workflow_dispatch:
   push:
-    paths:
-      - ".github/workflows/unity-license-request.yml"
-      - "Packages/manifest.json"
-
+    paths: [".github/workflows/unity-license-request.yml", "Packages/manifest.json"]
 permissions:
   contents: read
-
 jobs:
   alf:
-    name: Generate .alf activation file
+    name: Unity 6 licence activation attempt
     runs-on: ubuntu-latest
     container:
       image: unityci/editor:ubuntu-6000.0.58f1-base-3
       options: --user root
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Report toolchain
-        run: |
-          cat ProjectSettings/ProjectVersion.txt
-          which unity-editor || ls /opt/unity/Editor/Unity
-          java -version 2>&1 | head -2 || true
-
-      - name: Create manual activation file
-        id: create
-        run: |
-          mkdir -p /tmp/alf
-          try_variant() {
-            desc="$1"; shift
-            echo "=== trying: $desc" | tee -a /tmp/alf/attempts.log
-            xvfb-run -a "$@" >> /tmp/alf/attempts.log 2>&1 || echo "exit=$?" >> /tmp/alf/attempts.log
-            ls -la ./*.alf 2>/dev/null && { cp ./*.alf /tmp/alf/ 2>/dev/null; rm -f ./*.alf; return 0; }
-            return 1
-          }
-          which unity-editor >> /tmp/alf/attempts.log 2>&1
-          unity-editor -version >> /tmp/alf/attempts.log 2>&1 || true
-
-          try_variant "plain" unity-editor -batchmode -nographics -createManualActivationFile -logFile - \
-            || try_variant "with project" unity-editor -batchmode -nographics -createManualActivationFile \
-                 -projectPath "$GITHUB_WORKSPACE" -logFile - \
-            || try_variant "licensing client" /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client \
-                 --create-manual-activation-file --output /tmp/alf \
-            || true
-
-          echo "--- produced ---"; ls -la /tmp/alf/*.alf 2>/dev/null || echo "none"
-
-      - name: Publish diagnosis as annotations (agent cannot read logs/artifacts)
+      - uses: actions/checkout@v4
+      - name: Licensing client help
         if: always()
         run: |
-          echo "=== attempts log (last 40 lines) ==="
-          tail -40 /tmp/alf/attempts.log 2>/dev/null | while IFS= read -r line; do
-            echo "::error title=alf-diagnosis::$line"
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          ls -la $CLIENT || exit 0
+          $CLIENT --help 2>&1 | head -80 | while IFS= read -r l; do echo "::notice title=help::$l"; done
+      - name: Try direct personal activation with credentials
+        if: always()
+        env:
+          U: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          mkdir -p /tmp/lic
+          for FLAG in --activate-license --activate; do
+            echo "=== $FLAG" | tee -a /tmp/lic/a.log
+            $CLIENT $FLAG --username "$U" --password "$P" --include-personal --verbose >> /tmp/lic/a.log 2>&1 || true
           done
-          ls -la /tmp/alf 2>/dev/null | tail -15 | while IFS= read -r line; do
-            echo "::notice title=alf-files::$line"
-          done
-
-      - name: Upload .alf
+          tail -25 /tmp/lic/a.log | while IFS= read -r l; do echo "::error title=activate::$l"; done
+      - name: Try manual activation file with credentials
+        if: always()
+        env:
+          U: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          mkdir -p /tmp/lic
+          $CLIENT --create-manual-activation-file --activation-file-path /tmp/lic/unity.alf \
+            --username "$U" --password "$P" --verbose >> /tmp/lic/b.log 2>&1 || true
+          ls -la /tmp/lic
+          tail -20 /tmp/lic/b.log | while IFS= read -r l; do echo "::warning title=alf::$l"; done
+      - name: Upload alf if produced
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unity-activation-file
-          path: /tmp/alf/*.alf
-          if-no-files-found: error
-
-      - name: Upload editor log for diagnosis
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unity-activation-log
-          path: /tmp/alf/unity.log
+          path: /tmp/lic/unity.alf
           if-no-files-found: warn
