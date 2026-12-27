@@ -1,0 +1,52 @@
+name: build-windows
+
+# Windows x64 IL2CPP build via game-ci on a Windows runner (MSVC toolchain).
+# Self-diagnoses via ::error:: lines so the readable step conclusions carry the failure reason.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 IL2CPP
+    runs-on: windows-latest
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Licence preflight
+        if: always()
+        shell: bash
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE missing — Windows build blocked"
+            exit 1
+          fi
+          echo "::notice::UNITY_LICENSE present"
+
+      - name: Build Windows x64 (IL2CPP)
+        if: always()
+        uses: game-ci/unity-builder@v4
+        with:
+          UnityVersion: "6000.0.58f1"
+          buildTarget: "windows"
+          buildMethod: "il2cpp"
+          artifactName: "KAGE-Windows-x64.exe"
+          refreshLibrary: "true"
+
+      - name: Upload Windows artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: builds/*.exe
+          if-no-files-found: error

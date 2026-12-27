@@ -1,0 +1,52 @@
+name: build-android
+
+# ARM64 APK via game-ci. The first cold run downloads an 8 GB+ image and can take 20-40 min.
+# Self-diagnoses via ::error:: lines so the readable step conclusions carry the failure reason.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Android ARM64 APK
+    runs-on: ubuntu-latest
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Licence preflight
+        if: always()
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE missing — Android build blocked"
+            exit 1
+          fi
+          echo "::notice::UNITY_LICENSE present"
+
+      - name: Build APK (ARM64, IL2CPP)
+        if: always()
+        uses: game-ci/unity-builder@v4
+        with:
+          UnityVersion: "6000.0.58f1"
+          buildTarget: "android"
+          androidBuildTarget: "arm64-v8a"
+          buildMethod: "il2cpp"
+          artifactName: "KAGE-Android-ARM64.apk"
+          refreshLibrary: "true"
+
+      - name: Upload APK artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: builds/*.apk
+          if-no-files-found: error
