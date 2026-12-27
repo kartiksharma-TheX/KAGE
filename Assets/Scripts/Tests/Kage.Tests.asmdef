@@ -1,0 +1,16 @@
+{
+  "name": "Kage.Tests",
+  "rootNamespace": "Kage.Tests",
+  "references": [
+    "Kage.Runtime",
+    "Unity.TestFramework"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": false,
+  "defineConstraints": []
+}

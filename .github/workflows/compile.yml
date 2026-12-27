@@ -46,7 +46,7 @@ jobs:
         if: always()
         run: |
           /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/editmode.log \
-            -runTests -testPlatform EditMode -projectPath . -executeMethod KAGE.CI.RunEditModeTests || true
+            -runTests -testPlatform EditMode -projectPath . || true
           if grep -qE "Tests failed|Failed|error CS|Compilation failed" /tmp/editmode.log; then
             echo "::error::EditMode tests reported failures"
             grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/editmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
@@ -94,7 +94,7 @@ jobs:
         if: always()
         run: |
           /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/playmode.log \
-            -runTests -testPlatform PlayMode -projectPath . -executeMethod KAGE.CI.RunPlayModeTests || true
+            -runTests -testPlatform PlayMode -projectPath . || true
           if grep -qE "Tests failed|Failed|error CS|Compilation failed" /tmp/playmode.log; then
             echo "::error::PlayMode tests reported failures"
             grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/playmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
