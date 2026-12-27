@@ -1,19 +1,5 @@
 {
   "skills": {
-    "agent-orchestrator": {
-      "commit": "6aaa03fe43fc05d9d699245f71ce46b1b402c7cb",
-      "computedHash": "83599eb7fcdb0ff513ce3db31c590831d339dac4de4205564c59c56e563f67b3",
-      "skillPath": "skills/agent-orchestrator/SKILL.md",
-      "source": "kinganyi/agent-orchestrator-skill",
-      "sourceType": "github"
-    },
-    "agent-orchestrator-zh": {
-      "commit": "6aaa03fe43fc05d9d699245f71ce46b1b402c7cb",
-      "computedHash": "cf2fe5c379cbab3dbb788f0fa0f51a1a8c94ea2622f17046170e96199de7bceb",
-      "skillPath": "skills/agent-orchestrator-zh/SKILL.md",
-      "source": "kinganyi/agent-orchestrator-skill",
-      "sourceType": "github"
-    },
     "ai-behavior-trees-utility-ai": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "cf907aa8e339ca034ebd30a868148f7fa678dd3058f17636002772835612724a",
@@ -663,13 +649,6 @@
       "computedHash": "a080f73bef0e57b26369c20b32e2dd2d545befce5f2a85df28cbe96cae3fc50b",
       "skillPath": "skills/optimize-web/SKILL.md",
       "source": "Unity-Technologies/skills",
-      "sourceType": "github"
-    },
-    "orchestrate": {
-      "commit": "1cef3b6bd663dd8a379b218b2e296c1c384dcbbd",
-      "computedHash": "671cf9ff9583b3872ff90975d200b420bdb9b66d4568ae2a9ffa3db508b6678f",
-      "skillPath": "plugin/skills/orchestrate/SKILL.md",
-      "source": "TheCoder30ec4/agent-orchestrator-skill",
       "sourceType": "github"
     },
     "performance-optimization": {
