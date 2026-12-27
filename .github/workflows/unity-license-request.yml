@@ -1,13 +1,13 @@
 name: unity-license-request
 
-# One-time, mobile-friendly Unity Personal licence setup.
-# Produces a Unity_v*.alf activation file as an artifact; the collaborator exchanges it at
-# https://license.unity3d.com/manual for a .ulf and pastes that into the UNITY_LICENSE secret.
-# Requires the repository to contain a real Unity project (Assets/ + ProjectSettings/) because the
-# activation runs inside the unityci/editor container.
+# Phone-only Unity Personal licence setup, step 2 of 2.
+# Unity itself emits a manual activation file (.alf) in -batchmode without any licence:
+#   unity-editor -batchmode -nographics -createManualActivationFile
+# We bypass game-ci/unity-request-activation-file (fails on Unity 6) and run the editor wrapper
+# inside the official GameCI image directly.
 #
-# Trigger: push (works on a feature branch) + workflow_dispatch once this file is on the default
-# branch. Run 52117248820 failed at "Request activation file" before the project skeleton existed.
+# Then: download the .alf artifact -> https://license.unity3d.com/manual -> choose Unity Personal
+# -> download .ulf -> paste its full XML into the UNITY_LICENSE repository secret.
 
 on:
   workflow_dispatch:
@@ -15,33 +15,51 @@ on:
     paths:
       - ".github/workflows/unity-license-request.yml"
       - "Packages/manifest.json"
-      - "ProjectSettings/ProjectVersion.txt"
 
 permissions:
   contents: read
 
 jobs:
-  request-activation-file:
-    name: Request .alf activation file
+  alf:
+    name: Generate .alf activation file
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      options: --user root
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Editor version + project sanity
+      - name: Report toolchain
         run: |
           cat ProjectSettings/ProjectVersion.txt
-          test -f Packages/manifest.json || { echo "::error::no Packages/manifest.json"; exit 1; }
-          test -d Assets || { echo "::error::no Assets directory"; exit 1; }
+          which unity-editor || ls /opt/unity/Editor/Unity
+          java -version 2>&1 | head -2 || true
 
-      - name: Request activation file
-        id: alf
-        uses: game-ci/unity-request-activation-file@v2
-        with:
-          unityVersion: 6000.0.58f1
+      - name: Create manual activation file
+        run: |
+          set -x
+          mkdir -p /tmp/alf
+          unity-editor -batchmode -nographics -createManualActivationFile \
+            -logFile /tmp/alf/unity.log || true
+          echo "--- files created ---"
+          ls -la ./*.alf /tmp/alf/*.alf 2>/dev/null || true
+          cp ./*.alf /tmp/alf/ 2>/dev/null || true
+          echo "--- log tail ---"
+          tail -40 /tmp/alf/unity.log 2>/dev/null || true
+          test -n "$(ls -A /tmp/alf/*.alf 2>/dev/null)" || { echo "::error::no .alf produced"; exit 1; }
 
-      - name: Upload .alf artifact
+      - name: Upload .alf
         uses: actions/upload-artifact@v4
         with:
           name: unity-activation-file
-          path: ${{ steps.alf.outputs.filePath }}
+          path: /tmp/alf/*.alf
           if-no-files-found: error
+
+      - name: Upload editor log for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-activation-log
+          path: /tmp/alf/unity.log
+          if-no-files-found: warn
