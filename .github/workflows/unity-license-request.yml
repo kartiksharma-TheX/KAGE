@@ -1,21 +1,21 @@
 name: unity-license-request
 
 # One-time, mobile-friendly Unity Personal licence setup.
-# Produces a Unity_v*.alf activation file as an artifact. The collaborator downloads it on their
-# phone, exchanges it at https://license.unity3d.com/manual for a .ulf file, and pastes the .ulf
-# text into the UNITY_LICENSE repository secret. No PC and no Unity Hub required.
+# Produces a Unity_v*.alf activation file as an artifact; the collaborator exchanges it at
+# https://license.unity3d.com/manual for a .ulf and pastes that into the UNITY_LICENSE secret.
+# Requires the repository to contain a real Unity project (Assets/ + ProjectSettings/) because the
+# activation runs inside the unityci/editor container.
 #
-# Triggered by push to this file while work lives on a feature branch (workflow_dispatch
-# only appears once a workflow exists on the default branch).
-# Verified status: NOT YET VERIFIED. If the action is unavailable upstream, the fallback is a
-# one-time Unity Hub activation on any borrowed PC (see docs/BUILD_SETUP.md).
+# Trigger: push (works on a feature branch) + workflow_dispatch once this file is on the default
+# branch. Run 52117248820 failed at "Request activation file" before the project skeleton existed.
 
 on:
   workflow_dispatch:
   push:
     paths:
       - ".github/workflows/unity-license-request.yml"
-      - "docs/BUILD_SETUP.md"
+      - "Packages/manifest.json"
+      - "ProjectSettings/ProjectVersion.txt"
 
 permissions:
   contents: read
@@ -27,10 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show pinned editor version
+      - name: Editor version + project sanity
         run: |
-          if [ -f ProjectSettings/ProjectVersion.txt ]; then cat ProjectSettings/ProjectVersion.txt;
-          else echo "::warning::no ProjectSettings/ProjectVersion.txt yet"; fi
+          cat ProjectSettings/ProjectVersion.txt
+          test -f Packages/manifest.json || { echo "::error::no Packages/manifest.json"; exit 1; }
+          test -d Assets || { echo "::error::no Assets directory"; exit 1; }
 
       - name: Request activation file
         id: alf
