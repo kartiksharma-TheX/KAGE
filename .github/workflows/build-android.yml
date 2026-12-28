@@ -38,9 +38,8 @@ jobs:
             printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
             echo "::notice::using UNITY_LICENSE secret"
           else
-            echo "::notice::activating with UNITY_EMAIL + UNITY_PASSWORD"
-            "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
-              --verbose >> "$LOG" 2>&1 || true
+            echo "::notice::activating with --activate-all --include-personal"
+            "$CLIENT" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >> "$LOG" 2>&1 || true
           fi
           exit 0
 
@@ -88,3 +87,9 @@ jobs:
           name: android-apk
           path: builds/*.apk
           if-no-files-found: error
+
+      - name: Return Personal licence seat
+        if: always()
+        run: |
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          "$CLIENT" --return-ulf || true
