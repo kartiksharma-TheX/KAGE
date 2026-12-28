@@ -50,10 +50,8 @@ jobs:
           mkdir -p builds
           /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-android.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildAndroid || true
-          echo "::notice::=== build log: KAGE result ==="
-          grep -nE "\[KAGE\].*(EXCEPTION|FAILED|returned|scene built|OK)|BuildFailedException|Android.*not found|SDK.*not found|NDK.*not found|GRADLE|error:" /tmp/build-android.log | grep -viE "FallbackError|Start importing|ExtractStackTrace" | tail -8 | while IFS= read -r l; do echo "::notice::$l"; done
-          echo "::notice::=== build log tail ==="
-          echo "::notice::$(tail -n 10 /tmp/build-android.log | tr '\n' ' ' | cut -c1-1200)"
+          echo "::notice::=== build-android lines around BuildPlayer ==="
+          echo "::notice::$(sed -n '/starting BuildPlayer/,/BuildPlayer returned/p' /tmp/build-android.log | grep -vE 'ExtractStackTrace|StackTraceUtility|at UnityEngine' | tr '\n' ' ' | cut -c1-1800)"
           if [ ! -f builds/KAGE-Android-ARM64.apk ]; then
             echo "::error::APK not produced"
             exit 1
