@@ -35,7 +35,7 @@ namespace Kage.Core
                 if (d < 10f)
                 {
                     _reachedShrine = true;
-                    GameState.Flags.Set("shrine_reached");
+                    GameState.Flags.Set("shrine_reached", true);
                     GameState.Objectives.Complete("slice_find_shrine");
                     GameState.Objectives.Add("slice_inspect_mirror");
                     if (atmosphere != null) atmosphere.PlayDistantBell();
@@ -48,7 +48,7 @@ namespace Kage.Core
                 if (d < 3.2f || (d < 5.5f && interact))
                 {
                     _triggeredMirrorScare = true;
-                    GameState.Flags.Set("mirror_scare_triggered");
+                    GameState.Flags.Set("mirror_scare_triggered", true);
                     GameState.Objectives.Complete("slice_inspect_mirror");
                     GameState.Objectives.Add("slice_escape_street");
                     if (atmosphere != null) atmosphere.TriggerBlackout(1.8f);
@@ -60,7 +60,7 @@ namespace Kage.Core
                 if (d < 3.5f)
                 {
                     _sliceComplete = true;
-                    GameState.Flags.Set("slice_complete");
+                    GameState.Flags.Set("slice_complete", true);
                     GameState.Objectives.Complete("slice_escape_street");
                 }
             }
