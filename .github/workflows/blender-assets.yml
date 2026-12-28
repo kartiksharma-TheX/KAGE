@@ -29,6 +29,8 @@ jobs:
           mkdir -p Assets/Art/Characters/KAGE
           blender --background --python tools/blender/generate_kage_character.py 2>&1 | tee /tmp/blender.log
           if [ ! -f Assets/Art/Characters/KAGE/KAGE_Figure.fbx ]; then
+            ERR=$(tail -n 15 /tmp/blender.log | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
+            echo "::error::BLENDER_ERR=$ERR"
             echo "::error::KAGE_Figure.fbx was not produced"
             exit 1
           fi
