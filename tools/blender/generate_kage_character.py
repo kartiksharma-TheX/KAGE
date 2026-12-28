@@ -121,13 +121,7 @@ def build_kage():
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
 
-    bpy.ops.export_scene.fbx(
-        filepath=OUT_FBX,
-        use_selection=True,
-        apply_unit_scale=True,
-        bake_space_transform=True,
-        add_leaf_bones=False,
-    )
+    bpy.ops.export_scene.fbx(filepath=OUT_FBX)
     size_bytes = os.path.getsize(OUT_FBX)
     print(f"[KAGE-BLENDER] Exported {OUT_FBX} ({size_bytes} bytes, verts={len(mesh_obj.data.vertices)})")
 
