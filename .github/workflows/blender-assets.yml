@@ -1,0 +1,43 @@
+name: blender-assets
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-assets.yml"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kage-character:
+    name: Blender Generate KAGE Character FBX
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+          blender --version | head -n 1
+
+      - name: Generate KAGE_Figure.fbx
+        run: |
+          mkdir -p Assets/Art/Characters/KAGE
+          blender --background --python tools/blender/generate_kage_character.py 2>&1 | tee /tmp/blender.log
+          if [ ! -f Assets/Art/Characters/KAGE/KAGE_Figure.fbx ]; then
+            echo "::error::KAGE_Figure.fbx was not produced"
+            exit 1
+          fi
+          INFO=$(grep "\[KAGE-BLENDER\]" /tmp/blender.log | tail -n 1)
+          echo "::notice::$INFO"
+
+      - name: Upload KAGE_Figure.fbx artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kage-character-fbx
+          path: Assets/Art/Characters/KAGE/KAGE_Figure.fbx
+          if-no-files-found: error
