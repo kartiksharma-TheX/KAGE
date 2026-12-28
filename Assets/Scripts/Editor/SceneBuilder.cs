@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using Kage.Player;
 using Kage.Ai;
+using Kage.Core;
 using Kage.Puzzles;
 using Kage.Save;
 using Kage.Ui;
@@ -37,12 +38,13 @@ namespace Kage.Editor
             var matMetal = CreatePbrMaterial("Mat_RustedMetal", "T_RustedMetal", new Vector2(1f, 1f));
 
             BuildAtmosphereAndLighting();
-            BuildStreetAndShrine(matAsphalt, matCedar, matConcrete, matShoji, matTatami, matMetal);
-            BuildAudioBeds();
-            BuildPlayer();
-            BuildMirror(matMetal);
+            var lanternLights = BuildStreetAndShrine(matAsphalt, matCedar, matConcrete, matShoji, matTatami, matMetal);
+            var dreadBed = BuildAudioBeds();
+            var player = BuildPlayer();
+            var mirror = BuildMirror(matMetal);
             BuildKage();
-            BuildCheckpoint();
+            var checkpoint = BuildCheckpoint();
+            BuildDirector(player.transform, mirror.transform, checkpoint.transform, lanternLights, dreadBed);
             BuildUi();
 
             AssetDatabase.SaveAssets();
@@ -129,7 +131,7 @@ namespace Kage.Editor
             moon.transform.rotation = Quaternion.Euler(44f, -32f, 0f);
         }
 
-        private static void BuildStreetAndShrine(
+        private static Light[] BuildStreetAndShrine(
             Material matAsphalt,
             Material matCedar,
             Material matConcrete,
@@ -163,6 +165,7 @@ namespace Kage.Editor
 
             // Lantern pools guiding the player down the street
             float[] lanternZ = { 10f, 2f, -5f };
+            var lights = new Light[lanternZ.Length];
             for (int i = 0; i < lanternZ.Length; i++)
             {
                 float side = (i % 2 == 0) ? -4.5f : 4.5f;
@@ -177,6 +180,7 @@ namespace Kage.Editor
                 pt.color = new Color(1.0f, 0.72f, 0.36f);
                 pt.intensity = 2.8f;
                 pt.range = 10f;
+                lights[i] = pt;
             }
 
             // Mirror house / shrine at the end of the street using the modular Japanese OBJ kit
@@ -195,20 +199,21 @@ namespace Kage.Editor
             PlaceKitPiece("M_Wall_Straight", origin + new Vector3(0f, 0f, -2.0f), Quaternion.identity, new Vector3(2f, 1f, 1f), matCedar, shrine);
             PlaceKitPiece("M_Shoji_Panel", origin + new Vector3(-2.4f, 0f, 1.8f), Quaternion.identity, Vector3.one, matShoji, shrine);
             PlaceKitPiece("M_Shoji_Panel", origin + new Vector3(2.4f, 0f, 1.8f), Quaternion.identity, Vector3.one, matShoji, shrine);
+            return lights;
         }
 
-        private static void BuildAudioBeds()
+        private static AudioSource BuildAudioBeds()
         {
             var audioRoot = new GameObject("Audio_Beds").transform;
             AttachLoop(audioRoot, "Bed_Rain", "Assets/Audio/Beds/amb_rain_drizzle.ogg", 0.35f, false, Vector3.zero);
             AttachLoop(audioRoot, "Bed_Wind", "Assets/Audio/Beds/amb_wind_low.ogg", 0.25f, false, Vector3.zero);
-            AttachLoop(audioRoot, "Bed_Dread", "Assets/Audio/Music/muz_drone_dread.ogg", 0.45f, true, new Vector3(0f, 1.5f, -10f));
+            return AttachLoop(audioRoot, "Bed_Dread", "Assets/Audio/Music/muz_drone_dread.ogg", 0.45f, true, new Vector3(0f, 1.5f, -10f));
         }
 
-        private static void AttachLoop(Transform parent, string name, string clipPath, float volume, bool spatial, Vector3 pos)
+        private static AudioSource AttachLoop(Transform parent, string name, string clipPath, float volume, bool spatial, Vector3 pos)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
-            if (clip == null) return;
+            if (clip == null) return null;
             var go = new GameObject(name);
             go.transform.SetParent(parent);
             go.transform.position = pos;
@@ -219,9 +224,10 @@ namespace Kage.Editor
             src.volume = volume;
             src.spatialBlend = spatial ? 1f : 0f;
             src.maxDistance = 24f;
+            return src;
         }
 
-        private static void BuildPlayer()
+        private static GameObject BuildPlayer()
         {
             var player = new GameObject("Player");
             player.tag = "Player";
@@ -261,9 +267,10 @@ namespace Kage.Editor
             player.AddComponent<Footsteps>();
             player.AddComponent<HeadBob>();
             player.AddComponent<MemoryRecorder>();
+            return player;
         }
 
-        private static void BuildMirror(Material frameMat)
+        private static GameObject BuildMirror(Material frameMat)
         {
             var mirror = new GameObject("Mirror");
             mirror.transform.position = new Vector3(0f, 1.6f, -10.5f);
@@ -278,6 +285,7 @@ namespace Kage.Editor
             var mr = mirror.AddComponent<MeshRenderer>();
             if (frameMat != null) mr.sharedMaterial = frameMat;
             mirror.AddComponent<ReflectionPuzzle>();
+            return mirror;
         }
 
         private static void BuildKage()
@@ -289,7 +297,7 @@ namespace Kage.Editor
             kage.AddComponent<KageBrain>();
         }
 
-        private static void BuildCheckpoint()
+        private static GameObject BuildCheckpoint()
         {
             var cp = new GameObject("Checkpoint_Street01");
             cp.transform.position = new Vector3(0f, 1f, 10f);
@@ -297,6 +305,30 @@ namespace Kage.Editor
             col.isTrigger = true;
             col.size = new Vector3(4f, 2f, 4f);
             cp.AddComponent<Checkpoint>();
+            return cp;
+        }
+
+        private static void BuildDirector(Transform player, Transform mirror, Transform checkpoint, Light[] lanternLights, AudioSource dreadBed)
+        {
+            var go = new GameObject("Slice_Director");
+            var stinger = go.AddComponent<AudioSource>();
+            stinger.playOnAwake = false;
+            stinger.spatialBlend = 0f;
+
+            var atmo = go.AddComponent<HorrorAtmosphere>();
+            atmo.player = player;
+            atmo.dreadSource = mirror;
+            atmo.flickerLights = lanternLights;
+            atmo.dreadBed = dreadBed;
+            atmo.stingerSource = stinger;
+            atmo.bellClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/sfx_bell_distant.wav");
+            atmo.swellClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/sfx_kage_swell.wav");
+
+            var dir = go.AddComponent<VerticalSliceDirector>();
+            dir.player = player;
+            dir.mirror = mirror;
+            dir.checkpoint = checkpoint;
+            dir.atmosphere = atmo;
         }
 
         private static void BuildUi()
