@@ -48,6 +48,8 @@ jobs:
         if: always()
         run: |
           mkdir -p builds
+          ENGINES=$(ls -1 /opt/unity/Editor/Data/PlaybackEngines 2>/dev/null | tr '\n' ',' || echo "NONE")
+          echo "::notice::PLAYBACK_ENGINES=$ENGINES"
           set +e
           /opt/unity/Editor/Unity -batchmode -quit -nographics -buildTarget Android -logFile /tmp/build-android.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildAndroid

@@ -32,6 +32,8 @@ namespace Kage.Editor
                 EditorUserBuildSettings.SetPlatformSettings("Android", "ApiCompatibilityLevel", "NETStandard");
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
                 PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+                Debug.Log($"[KAGE] IsBuildTargetSupported(Android)={BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android)}");
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
 
                 Debug.Log("[KAGE] BuildAndroid: starting BuildPlayer...");
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -58,8 +60,13 @@ namespace Kage.Editor
                 Debug.Log("[KAGE] BuildWindows: building scene...");
                 SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
                 Debug.Log("[KAGE] BuildWindows: scene ready, configuring Windows...");
-                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
+                PlayerSettings.companyName = "KAGE";
+                PlayerSettings.productName = "KAGE";
+                PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.kage.tsukimori");
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
                 Directory.CreateDirectory(Path.GetDirectoryName(WindowsOut));
+                Debug.Log($"[KAGE] IsBuildTargetSupported(Win64)={BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64)}");
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64);
 
                 Debug.Log("[KAGE] BuildWindows: starting BuildPlayer...");
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

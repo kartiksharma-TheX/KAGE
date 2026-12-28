@@ -17,7 +17,7 @@ jobs:
     name: Windows x64 IL2CPP
     runs-on: ubuntu-latest
     container:
-      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      image: unityci/editor:ubuntu-6000.0.58f1-windows-mono-3
       options: --user root
     env:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
