@@ -119,9 +119,11 @@ namespace Kage.Editor
             kage.transform.position = new Vector3(0f, 0f, -5f);
             kage.AddComponent<CapsuleCollider>().height = 1.9f;
             kage.AddComponent<KageBrain>();
+            var kageVisual = kage.AddComponent<KageEntityVisual>();
 
             AddBed("Bed_Dread", "Assets/Audio/Music/muz_drone_dread.ogg", 0.55f);
             var player = AddPlayer(new Vector3(0f, 0.1f, 10f));
+            kageVisual.player = player.transform;
 
             var exit = new GameObject("Shrine_Exit");
             exit.transform.position = new Vector3(0f, 0.5f, 14f);

@@ -42,9 +42,17 @@ namespace Kage.Editor
             var dreadBed = BuildAudioBeds();
             var player = BuildPlayer();
             var mirror = BuildMirror(matMetal);
-            BuildKage();
+            var kage = BuildKage(player.transform);
             var checkpoint = BuildCheckpoint();
             BuildDirector(player.transform, mirror.transform, checkpoint.transform, lanternLights, dreadBed);
+            var cam = player.GetComponentInChildren<Camera>();
+            if (cam != null)
+            {
+                var ct = cam.gameObject.AddComponent<CinematicTension>();
+                ct.targetCamera = cam;
+                ct.player = player.transform;
+                ct.dreadSource = kage.transform;
+            }
             BuildUi();
 
             AssetDatabase.SaveAssets();
@@ -288,13 +296,16 @@ namespace Kage.Editor
             return mirror;
         }
 
-        private static void BuildKage()
+        private static GameObject BuildKage(Transform player)
         {
             var kage = new GameObject("KAGE");
             kage.transform.position = new Vector3(0f, 0f, -6f);
             var body = kage.AddComponent<CapsuleCollider>();
             body.height = 1.9f;
             kage.AddComponent<KageBrain>();
+            var visual = kage.AddComponent<KageEntityVisual>();
+            visual.player = player;
+            return kage;
         }
 
         private static GameObject BuildCheckpoint()
