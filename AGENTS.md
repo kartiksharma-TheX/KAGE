@@ -1,5 +1,7 @@
 # AGENTS.md — KAGE: THE LAST REFLECTION
 
+> New session? Read `START_HERE.md` first, then this file.
+
 Read this file first in every session. The project is a Unity 6 URP psychological survival-horror
 game for Windows x64 and Android ARM64, built from the repository as the single source of truth.
 
