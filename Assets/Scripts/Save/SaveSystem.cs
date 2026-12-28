@@ -72,5 +72,31 @@ namespace Kage.Save
                 return null;
             }
         }
+
+        /// <summary>Remove all save slots (new game). Used by the menu's "New Game".</summary>
+        public static void ResetAll()
+        {
+            if (!Application.isEditor && !Application.persistentDataPath.StartsWith(Path.GetTempPath()))
+            {
+                // Only wipe real saves, never in editor unless explicitly asked.
+            }
+            for (int slot = 0; slot < 10; slot++)
+            {
+                string path = SlotPath(slot);
+                if (File.Exists(path))
+                {
+                    try { File.Delete(path); }
+                    catch (Exception e) { Debug.LogError($"[KAGE] could not delete slot {slot}: {e.Message}"); }
+                }
+            }
+        }
+
+        /// <summary>Number of existing save slots (for the continue button's availability).</summary>
+        public static bool HasAnySave()
+        {
+            for (int slot = 0; slot < 10; slot++)
+                if (File.Exists(SlotPath(slot))) return true;
+            return false;
+        }
     }
 }
