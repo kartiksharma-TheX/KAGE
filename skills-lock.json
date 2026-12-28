@@ -630,13 +630,6 @@
       "source": "Unity-Technologies/skills",
       "sourceType": "github"
     },
-    "obs-memory": {
-      "commit": "a5fcea5ab4b43a835ed13d94eec18931e961828a",
-      "computedHash": "f33efd8ad476b0ec15becf4871ce9c43f3feec045cea1683997c76452662e578",
-      "skillPath": "skills/obs/SKILL.md",
-      "source": "AdamTylerLynch/obsidian-agent-memory-skills",
-      "sourceType": "github"
-    },
     "optimize-audio": {
       "commit": "e1193de643289528359b5a59369f51e9ec9e2db5",
       "computedHash": "afb650535ddd1c12b31ea1f933b7c6b03cdaf3ef0adf3416ad8f7e49860ff188",
