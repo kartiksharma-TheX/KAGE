@@ -19,36 +19,60 @@ namespace Kage.Editor
 
         public static void BuildAndroid()
         {
-            SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
-            EditorUserBuildSettings.SetPlatformSettings("Android", "ScriptingBackend", "il2cpp");
-            EditorUserBuildSettings.SetPlatformSettings("Android", "ApiCompatibilityLevel", "NETStandard");
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
-
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            try
             {
-                scenes = EnabledScenes(),
-                locationPathName = AndroidOut,
-                target = BuildTarget.Android,
-                options = BuildOptions.None,
-            });
-            Report(report, AndroidOut);
+                Debug.Log("[KAGE] BuildAndroid: building scene...");
+                SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
+                Debug.Log("[KAGE] BuildAndroid: scene ready, configuring Android...");
+                EditorUserBuildSettings.SetPlatformSettings("Android", "ScriptingBackend", "il2cpp");
+                EditorUserBuildSettings.SetPlatformSettings("Android", "ApiCompatibilityLevel", "NETStandard");
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+
+                Debug.Log("[KAGE] BuildAndroid: starting BuildPlayer...");
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = EnabledScenes(),
+                    locationPathName = AndroidOut,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None,
+                });
+                Debug.Log($"[KAGE] BuildAndroid: BuildPlayer returned {report.summary.result}");
+                Report(report, AndroidOut);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[KAGE] BuildAndroid EXCEPTION: {e}");
+                EditorApplication.Exit(1);
+            }
         }
 
         public static void BuildWindows()
         {
-            SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
-            Directory.CreateDirectory(Path.GetDirectoryName(WindowsOut));
-
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            try
             {
-                scenes = EnabledScenes(),
-                locationPathName = WindowsOut,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None,
-            });
-            Report(report, WindowsOut);
+                Debug.Log("[KAGE] BuildWindows: building scene...");
+                SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
+                Debug.Log("[KAGE] BuildWindows: scene ready, configuring Windows...");
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
+                Directory.CreateDirectory(Path.GetDirectoryName(WindowsOut));
+
+                Debug.Log("[KAGE] BuildWindows: starting BuildPlayer...");
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = EnabledScenes(),
+                    locationPathName = WindowsOut,
+                    target = BuildTarget.StandaloneWindows64,
+                    options = BuildOptions.None,
+                });
+                Debug.Log($"[KAGE] BuildWindows: BuildPlayer returned {report.summary.result}");
+                Report(report, WindowsOut);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[KAGE] BuildWindows EXCEPTION: {e}");
+                EditorApplication.Exit(1);
+            }
         }
 
         private static string[] EnabledScenes()

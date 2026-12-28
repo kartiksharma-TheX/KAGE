@@ -50,10 +50,10 @@ jobs:
           mkdir -p builds
           /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-android.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildAndroid || true
-          echo "::notice::=== build log: scene + build result ==="
-          grep -nE "scene built|BUILD OK|BUILD FAILED|Build Report|result|Result|Android|SDK|NDK|gradle|Gradle|Failed to|failed" /tmp/build-android.log | tail -40 | while IFS= read -r l; do echo "::notice::$l"; done
-          echo "::notice::=== build log: last 25 lines ==="
-          tail -25 /tmp/build-android.log | while IFS= read -r l; do echo "::notice::$l"; done
+          echo "::notice::=== build log: KAGE progress + result ==="
+          grep -nE "\[KAGE\]|EXCEPTION|NullReference|StackTrace|at Kage|BUILD OK|BUILD FAILED|BuildPlayer returned" /tmp/build-android.log | tail -40 | while IFS= read -r l; do echo "::notice::$l"; done
+          echo "::notice::=== build log: last 20 lines ==="
+          tail -20 /tmp/build-android.log | while IFS= read -r l; do echo "::notice::$l"; done
           if [ ! -f builds/KAGE-Android-ARM64.apk ]; then
             echo "::error::APK not produced"
             exit 1
