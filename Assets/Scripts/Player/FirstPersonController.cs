@@ -47,12 +47,25 @@ namespace Kage.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            if (cameraPivot == null)
+            {
+                var pivot = transform.Find("CameraPivot");
+                if (pivot != null) cameraPivot = pivot;
+                else
+                {
+                    var cam = GetComponentInChildren<Camera>();
+                    if (cam != null) cameraPivot = cam.transform;
+                }
+            }
             _targetHeight = standHeight;
             _controller.height = standHeight;
             _controller.center = new Vector3(0f, standHeight * 0.5f, 0f);
             _yaw = transform.eulerAngles.y;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            if (!Application.isMobilePlatform)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
 
         private void Update()
@@ -69,6 +82,17 @@ namespace Kage.Player
                 look += Mouse.current.delta.ReadValue() * mouseSensitivity;
             if (Gamepad.current != null)
                 look += Gamepad.current.rightStick.ReadValue() * stickSensitivity * Time.deltaTime;
+            if (Touchscreen.current != null)
+            {
+                float halfW = Screen.width * 0.5f;
+                foreach (var touch in Touchscreen.current.touches)
+                {
+                    if (!touch.press.isPressed) continue;
+                    Vector2 pos = touch.position.ReadValue();
+                    if (pos.x >= halfW)
+                        look += touch.delta.ReadValue() * 0.16f;
+                }
+            }
 
             _yaw += look.x;
             _pitch = Mathf.Clamp(_pitch - look.y, -pitchLimit, pitchLimit);
@@ -96,6 +120,21 @@ namespace Kage.Player
                 if (stick.sqrMagnitude > input.sqrMagnitude) input = stick;
                 if (Gamepad.current.buttonEast.wasPressedThisFrame) ToggleCrouch();
                 if (Gamepad.current.leftStickButton.isPressed) IsRunning = !IsCrouching;
+            }
+            if (Touchscreen.current != null)
+            {
+                float halfW = Screen.width * 0.5f;
+                foreach (var touch in Touchscreen.current.touches)
+                {
+                    if (!touch.press.isPressed) continue;
+                    Vector2 pos = touch.position.ReadValue();
+                    if (pos.x < halfW)
+                    {
+                        Vector2 start = touch.startPosition.ReadValue();
+                        Vector2 drag = (pos - start) / Mathf.Max(60f, Screen.height * 0.12f);
+                        if (drag.sqrMagnitude > input.sqrMagnitude) input = drag;
+                    }
+                }
             }
             if (input.sqrMagnitude > 1f) input.Normalize();
 
