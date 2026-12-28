@@ -54,9 +54,9 @@ jobs:
           RC=$?
           set -e
           LINES=$(wc -l < /tmp/build-android.log 2>/dev/null || echo 0)
-          TAIL=$(tail -n 12 /tmp/build-android.log 2>/dev/null | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
+          ERRS=$(grep -iE "error|exception|failed|not installed|missing|cannot|unable" /tmp/build-android.log 2>/dev/null | grep -viE "FallbackError|Access token|MemoryLeaks|ExtractStackTrace|StackTraceUtility|Start importing|debugger-agent|Gtk-CRITICAL|CreateDirectory" | tail -n 12 | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
           echo "::error::UNITY_RC=$RC LOG_LINES=$LINES"
-          echo "::error::TAIL=$TAIL"
+          echo "::error::ERRS=$ERRS"
           if [ ! -f builds/KAGE-Android-ARM64.apk ]; then
             echo "::error::APK not produced"
             exit 1
