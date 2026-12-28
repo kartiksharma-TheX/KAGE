@@ -1,69 +1,41 @@
 name: unity-license-request
+
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/unity-license-request.yml", "Packages/manifest.json"]
+    branches: ["**"]
+    paths:
+      - ".github/workflows/unity-license-request.yml"
+
 permissions:
   contents: read
+
 jobs:
   alf:
-    name: Unity 6 licence activation attempt
+    name: Generate Unity Manual Activation File (.alf)
     runs-on: ubuntu-latest
     container:
       image: unityci/editor:ubuntu-6000.0.58f1-base-3
       options: --user root
     steps:
       - uses: actions/checkout@v4
-      - name: Licensing client help
-        if: always()
-        run: |
-          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          ls -la $CLIENT || exit 0
-          $CLIENT --help 2>&1 | head -80 | while IFS= read -r l; do echo "::notice title=help::$l"; done
-      - name: Activate Personal licence with credentials (--activate-ulf)
-        if: always()
-        env:
-          U: ${{ secrets.UNITY_EMAIL }}
-          P: ${{ secrets.UNITY_PASSWORD }}
-        run: |
-          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          mkdir -p /tmp/lic
-          $CLIENT --activate-ulf --username "$U" --password "$P" --include-personal --verbose \
-            >> /tmp/lic/ulf.log 2>&1 || true
-          echo "--- ulf on disk? ---" | tee -a /tmp/lic/ulf.log
-          ls -la /root/.local/share/unity3d/Unity/ 2>&1 | tee -a /tmp/lic/ulf.log
-          find / -name "*.ulf" -maxdepth 6 2>/dev/null | tee -a /tmp/lic/ulf.log
-          tail -25 /tmp/lic/ulf.log | while IFS= read -r l; do echo "::notice title=ulf::$l"; done
 
-      - name: Try direct personal activation with credentials
-        if: always()
-        env:
-          U: ${{ secrets.UNITY_EMAIL }}
-          P: ${{ secrets.UNITY_PASSWORD }}
+      - name: Generate .alf file
         run: |
-          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          mkdir -p /tmp/lic
-          for FLAG in --activate-license --activate; do
-            echo "=== $FLAG" | tee -a /tmp/lic/a.log
-            $CLIENT $FLAG --username "$U" --password "$P" --include-personal --verbose >> /tmp/lic/a.log 2>&1 || true
-          done
-          tail -25 /tmp/lic/a.log | while IFS= read -r l; do echo "::error title=activate::$l"; done
-      - name: Try manual activation file with credentials
-        if: always()
-        env:
-          U: ${{ secrets.UNITY_EMAIL }}
-          P: ${{ secrets.UNITY_PASSWORD }}
-        run: |
-          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          mkdir -p /tmp/lic
-          $CLIENT --create-manual-activation-file --activation-file-path /tmp/lic/unity.alf \
-            --username "$U" --password "$P" --verbose >> /tmp/lic/b.log 2>&1 || true
-          ls -la /tmp/lic
-          tail -20 /tmp/lic/b.log | while IFS= read -r l; do echo "::warning title=alf::$l"; done
-      - name: Upload alf if produced
-        if: always()
+          mkdir -p alf-out
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -createManualActivationFile -logFile /tmp/alf.log || true
+          find . /root /tmp -maxdepth 3 -name "*.alf" -exec cp {} alf-out/ \; 2>/dev/null || true
+          ls -la alf-out/
+          if [ -z "$(ls -A alf-out/)" ]; then
+            echo "::error::No .alf file produced"
+            tail -n 20 /tmp/alf.log | tr '\n' '|' | tr -d '\r' | cut -c1-800 | xargs -I{} echo "::error::LOG={}"
+            exit 1
+          fi
+          echo "::notice::ALF generated: $(ls -1 alf-out/)"
+
+      - name: Upload .alf artifact
         uses: actions/upload-artifact@v4
         with:
           name: unity-activation-file
-          path: /tmp/lic/unity.alf
-          if-no-files-found: warn
+          path: alf-out/*.alf
+          if-no-files-found: error
