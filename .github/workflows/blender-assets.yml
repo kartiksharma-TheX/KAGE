@@ -24,22 +24,22 @@ jobs:
           sudo apt-get install -y -qq blender
           blender --version | head -n 1
 
-      - name: Generate KAGE_Figure.fbx
+      - name: Generate KAGE_Figure.obj
         run: |
           mkdir -p Assets/Art/Characters/KAGE
           blender --background --python tools/blender/generate_kage_character.py 2>&1 | tee /tmp/blender.log
-          if [ ! -f Assets/Art/Characters/KAGE/KAGE_Figure.fbx ]; then
+          if [ ! -f Assets/Art/Characters/KAGE/KAGE_Figure.obj ]; then
             ERR=$(tail -n 15 /tmp/blender.log | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
             echo "::error::BLENDER_ERR=$ERR"
-            echo "::error::KAGE_Figure.fbx was not produced"
+            echo "::error::KAGE_Figure.obj was not produced"
             exit 1
           fi
           INFO=$(grep "\[KAGE-BLENDER\]" /tmp/blender.log | tail -n 1)
           echo "::notice::$INFO"
 
-      - name: Upload KAGE_Figure.fbx artifact
+      - name: Upload KAGE_Figure.obj artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kage-character-fbx
-          path: Assets/Art/Characters/KAGE/KAGE_Figure.fbx
+          name: kage-character-obj
+          path: Assets/Art/Characters/KAGE/*
           if-no-files-found: error

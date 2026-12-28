@@ -7,7 +7,7 @@ import os
 import bpy
 
 OUT_DIR = "Assets/Art/Characters/KAGE"
-OUT_FBX = os.path.join(OUT_DIR, "KAGE_Figure.fbx")
+OUT_OBJ = os.path.join(OUT_DIR, "KAGE_Figure.obj")
 
 
 def clear_scene():
@@ -121,9 +121,9 @@ def build_kage():
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
 
-    bpy.ops.export_scene.fbx(filepath=OUT_FBX)
-    size_bytes = os.path.getsize(OUT_FBX)
-    print(f"[KAGE-BLENDER] Exported {OUT_FBX} ({size_bytes} bytes, verts={len(mesh_obj.data.vertices)})")
+    bpy.ops.wm.obj_export(filepath=OUT_OBJ)
+    size_bytes = os.path.getsize(OUT_OBJ)
+    print(f"[KAGE-BLENDER] Exported {OUT_OBJ} ({size_bytes} bytes, verts={len(mesh_obj.data.vertices)})")
 
 
 if __name__ == "__main__":
