@@ -40,7 +40,7 @@ jobs:
           else
             echo "::notice::activating with UNITY_EMAIL + UNITY_PASSWORD"
             "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
-              --include-personal --verbose >> "$LOG" 2>&1 || true
+              --verbose >> "$LOG" 2>&1 || true
           fi
           exit 0
 
@@ -48,10 +48,14 @@ jobs:
         if: always()
         run: |
           mkdir -p builds
-          ENGINES=$(ls -1 /opt/unity/Editor/Data/PlaybackEngines 2>/dev/null | tr '\n' ',' || echo "NONE")
-          ANDROID_DLL=$(ls -la /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/*.dll 2>/dev/null | wc -l || echo 0)
-          echo "::notice::PLAYBACK_ENGINES=$ENGINES ANDROID_DLLS=$ANDROID_DLL JAVA_HOME=${JAVA_HOME:-UNSET} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-UNSET} ANDROID_NDK_ROOT=${ANDROID_NDK_ROOT:-UNSET}"
-          LIC_INFO=$(grep -iE "entitlement|android|activated|success|error|fail" /tmp/lic-activate.log 2>/dev/null | tail -n 6 | tr '\n' '|' | tr -d '\r' | cut -c1-600)
+          AP=/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer
+          export JAVA_HOME="${JAVA_HOME:-$AP/OpenJDK}"
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$AP/SDK}"
+          export ANDROID_HOME="${ANDROID_HOME:-$AP/SDK}"
+          export ANDROID_NDK_ROOT="${ANDROID_NDK_ROOT:-$AP/NDK}"
+          export PATH="$JAVA_HOME/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+          echo "::notice::ANDROID_ENV JAVA=$( [ -d "$JAVA_HOME" ] && echo OK || echo MISSING ) SDK=$( [ -d "$ANDROID_SDK_ROOT" ] && echo OK || echo MISSING ) NDK=$( [ -d "$ANDROID_NDK_ROOT" ] && echo OK || echo MISSING )"
+          LIC_INFO=$(grep -iE "activated|success|error|fail|license|ulf" /tmp/lic-activate.log 2>/dev/null | tail -n 6 | tr '\n' '|' | tr -d '\r' | cut -c1-600)
           echo "::notice::LIC_INFO=$LIC_INFO"
           set +e
           /opt/unity/Editor/Unity -batchmode -quit -nographics -buildTarget Android -logFile /tmp/build-android.log \
