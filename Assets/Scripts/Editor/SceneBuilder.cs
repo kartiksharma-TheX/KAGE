@@ -52,7 +52,13 @@ namespace Kage.Editor
                 ct.targetCamera = cam;
                 ct.player = player.transform;
                 ct.dreadSource = kage.transform;
+
+                var atmo = Object.FindObjectOfType<HorrorAtmosphere>();
+                if (atmo != null) atmo.cameraTension = ct;
             }
+            var vig = new GameObject("Tension_Vignette").AddComponent<TensionVignette>();
+            vig.player = player.transform;
+            vig.dreadSource = kage.transform;
             BuildUi();
 
             AssetDatabase.SaveAssets();

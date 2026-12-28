@@ -17,6 +17,7 @@ namespace Kage.Core
         public AudioSource stingerSource;
         public AudioClip bellClip;
         public AudioClip swellClip;
+        public CinematicTension cameraTension;
 
         [Header("Fog & Tension")]
         public float baseFogDensity = 0.042f;
@@ -56,6 +57,8 @@ namespace Kage.Core
             _blackoutTimer = seconds;
             if (stingerSource != null && swellClip != null)
                 stingerSource.PlayOneShot(swellClip, 0.9f);
+            if (cameraTension != null)
+                cameraTension.TriggerShake(0.55f, 0.065f);
         }
 
         public void PlayDistantBell()
