@@ -59,6 +59,17 @@ namespace Kage.Editor
             var vig = new GameObject("Tension_Vignette").AddComponent<TensionVignette>();
             vig.player = player.transform;
             vig.dreadSource = kage.transform;
+
+            var rain = new GameObject("Rain_VFX").AddComponent<RainVfx>();
+            rain.followTarget = player.transform;
+
+            if (cam != null)
+            {
+                var intro = new GameObject("Opening_Cinematic").AddComponent<OpeningCinematic>();
+                intro.playerController = player.GetComponent<FirstPersonController>();
+                intro.cameraTransform = cam.transform;
+                intro.lookTarget = mirror.transform;
+            }
             BuildUi();
 
             AssetDatabase.SaveAssets();
