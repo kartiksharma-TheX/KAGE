@@ -48,7 +48,7 @@ jobs:
         if: always()
         run: |
           mkdir -p builds
-          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-windows.log \
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -buildTarget Win64 -logFile /tmp/build-windows.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildWindows || true
           echo "::notice::=== build log: KAGE progress + result ==="
           grep -nE "\[KAGE\]|EXCEPTION|NullReference|StackTrace|at Kage|BUILD OK|BUILD FAILED|BuildPlayer returned" /tmp/build-windows.log | tail -40 | while IFS= read -r l; do echo "::notice::$l"; done

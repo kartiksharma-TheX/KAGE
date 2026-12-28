@@ -48,14 +48,14 @@ jobs:
         if: always()
         run: |
           mkdir -p builds
-          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-android.log \
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -buildTarget Android -logFile /tmp/build-android.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildAndroid || true
           echo "::notice::=== build-android exact error ==="
-          sed -n '/scene built/,$p' /tmp/build-android.log \
+          (sed -n '/scene built/,$p' /tmp/build-android.log \
             | grep -viE "ExtractStackTrace|StackTraceUtility|FallbackError|Start importing|UnityEngine\.Debug:|at UnityEngine|at UnityEditor\." \
             | grep -iE "error|exception|failed|not installed|missing|cannot|unable" \
             | head -n 8 \
-            | while IFS= read -r l; do echo "::error::${l:0:240}"; done
+            | while IFS= read -r l; do echo "::error::${l:0:240}"; done) || true
           if [ ! -f builds/KAGE-Android-ARM64.apk ]; then
             echo "::error::APK not produced"
             exit 1
