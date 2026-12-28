@@ -11,19 +11,30 @@ permissions:
   contents: read
 
 jobs:
-  requestActivation:
-    name: Request Unity Manual Activation File (.alf)
+  alf:
+    name: Generate Unity Manual Activation File (.alf)
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      options: --user root
     steps:
-      - name: Request manual activation file
-        id: getManualLicenseFile
-        uses: game-ci/unity-request-activation-file@v2
-        with:
-          unityVersion: 6000.0.58f1
+      - uses: actions/checkout@v4
+
+      - name: Generate .alf file
+        run: |
+          mkdir -p alf-out
+          timeout 120 /opt/unity/Editor/Unity -batchmode -nographics -createManualActivationFile -logFile /tmp/alf.log || true
+          find . /root /tmp -maxdepth 4 -name "*.alf" -exec cp {} alf-out/ \; 2>/dev/null || true
+          ls -la alf-out/
+          if [ -z "$(ls -A alf-out/)" ]; then
+            echo "::error::No .alf file produced"
+            exit 1
+          fi
+          echo "::notice::ALF generated: $(ls -1 alf-out/)"
 
       - name: Upload .alf artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.getManualLicenseFile.outputs.filePath }}
-          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          name: unity-activation-file
+          path: alf-out/*.alf
           if-no-files-found: error
