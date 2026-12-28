@@ -3,7 +3,6 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Kage.Player;
 using Kage.Ai;
 using Kage.Puzzles;
@@ -14,73 +13,212 @@ using Kage.Input;
 namespace Kage.Editor
 {
     /// <summary>
-    /// Programmatically assembles the Tsukimori vertical-slice scene (no hand-authored .unity YAML).
-    /// Run in batchmode by CI before the build, or from the Editor menu. Idempotent: it rebuilds the
-    /// scene from scratch each run so the slice is always in a known-good state.
+    /// Programmatically assembles the Tsukimori vertical-slice scene from KAGE's real PBR textures,
+    /// 8-piece Japanese modular OBJ kit, and audio beds. Idempotent: rebuilds cleanly each run.
     /// </summary>
     public static class SceneBuilder
     {
         private const string ScenePath = "Assets/Scenes/Tsukimori_Street.unity";
+        private const string MatDir = "Assets/Materials";
 
         [MenuItem("KAGE/Build Tsukimori Slice Scene")]
         public static void Build()
         {
             Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory(MatDir);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            BuildLighting();
-            BuildGroundAndStreet();
+            // Build reusable PBR materials from Assets/Art/Textures/
+            var matAsphalt = CreatePbrMaterial("Mat_WetAsphalt", "T_WetAsphalt", new Vector2(8f, 12f));
+            var matCedar = CreatePbrMaterial("Mat_CedarWeathered", "T_CedarWeathered", new Vector2(2f, 2f));
+            var matConcrete = CreatePbrMaterial("Mat_ConcreteBlock", "T_ConcreteBlock", new Vector2(6f, 2f));
+            var matShoji = CreatePbrMaterial("Mat_ShojiPaper", "T_ShojiPaper", new Vector2(1f, 1f));
+            var matTatami = CreatePbrMaterial("Mat_Tatami", "T_Tatami", new Vector2(1f, 1f));
+            var matMetal = CreatePbrMaterial("Mat_RustedMetal", "T_RustedMetal", new Vector2(1f, 1f));
+
+            BuildAtmosphereAndLighting();
+            BuildStreetAndShrine(matAsphalt, matCedar, matConcrete, matShoji, matTatami, matMetal);
+            BuildAudioBeds();
             BuildPlayer();
-            BuildMirror();
+            BuildMirror(matMetal);
             BuildKage();
             BuildCheckpoint();
             BuildUi();
 
+            AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             Debug.Log($"[KAGE] scene built: {ScenePath}");
         }
 
-        private static void BuildLighting()
+        private static Material CreatePbrMaterial(string matName, string texFamily, Vector2 tiling)
         {
+            string matPath = $"{MatDir}/{matName}.mat";
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mat = new Material(shader);
+            mat.name = matName;
+
+            string dir = $"Assets/Art/Textures/{texFamily}";
+            var baseColor = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{texFamily}_BaseColor.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{texFamily}_Normal.png");
+            var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{texFamily}_MaskMap.png");
+
+            if (baseColor != null)
+            {
+                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", baseColor);
+                if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", baseColor);
+            }
+            if (normal != null)
+            {
+                if (mat.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap", normal);
+            }
+            if (mask != null && mat.HasProperty("_MetallicGlossMap"))
+            {
+                mat.SetTexture("_MetallicGlossMap", mask);
+            }
+            mat.mainTextureScale = tiling;
+            if (mat.HasProperty("_BaseMap")) mat.SetTextureScale("_BaseMap", tiling);
+
+            if (File.Exists(matPath)) AssetDatabase.DeleteAsset(matPath);
+            AssetDatabase.CreateAsset(mat, matPath);
+            return mat;
+        }
+
+        private static GameObject PlaceKitPiece(string kitName, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, Transform parent)
+        {
+            string path = $"Assets/Art/Environments/{kitName}/{kitName}.obj";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            GameObject go;
+            if (prefab != null)
+            {
+                go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            }
+            go.name = kitName;
+            go.transform.SetParent(parent);
+            go.transform.position = pos;
+            go.transform.rotation = rot;
+            go.transform.localScale = scale;
+
+            if (mat != null)
+            {
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterial = mat;
+            }
+            return go;
+        }
+
+        private static void BuildAtmosphereAndLighting()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.09f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.06f);
+            RenderSettings.fogDensity = 0.045f;
+
             var moon = new GameObject("Moonlight");
             var light = moon.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = new Color(0.55f, 0.62f, 0.85f);
-            light.intensity = 0.35f;
-            moon.transform.rotation = Quaternion.Euler(48f, -30f, 0f);
-
-            var ambient = new GameObject("Ambient");
-            var amb = ambient.AddComponent<Light>();
-            amb.type = LightType.Directional;
-            amb.color = new Color(0.2f, 0.22f, 0.3f);
-            amb.intensity = 0.12f;
-            amb.transform.rotation = Quaternion.Euler(-30f, 120f, 0f);
+            light.color = new Color(0.50f, 0.58f, 0.82f);
+            light.intensity = 0.42f;
+            light.shadows = LightShadows.Soft;
+            moon.transform.rotation = Quaternion.Euler(44f, -32f, 0f);
         }
 
-        private static void BuildGroundAndStreet()
+        private static void BuildStreetAndShrine(
+            Material matAsphalt,
+            Material matCedar,
+            Material matConcrete,
+            Material matShoji,
+            Material matTatami,
+            Material matMetal)
         {
+            var env = new GameObject("Environment").transform;
+
+            // Wet asphalt ground plane
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Street_Ground";
-            ground.transform.localScale = new Vector3(6f, 1f, 6f); // 60m x 60m
+            ground.transform.SetParent(env);
+            ground.transform.localScale = new Vector3(4f, 1f, 6f);
+            ground.GetComponent<Renderer>().sharedMaterial = matAsphalt;
 
-            // A row of simple house volumes (kit pieces are swapped in by artists later).
-            for (int i = 0; i < 5; i++)
-            {
-                var house = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                house.name = $"House_{i}";
-                house.transform.position = new Vector3(-14f + i * 7f, 2f, -18f);
-                house.transform.localScale = new Vector3(5f, 4f, 5f);
-            }
-            // Street walls to funnel the player toward the mirror house.
+            // Concrete street walls funneling the player north toward the mirror house
             var wallL = GameObject.CreatePrimitive(PrimitiveType.Cube);
             wallL.name = "Wall_L";
-            wallL.transform.position = new Vector3(-8f, 2f, 0f);
-            wallL.transform.localScale = new Vector3(1f, 4f, 40f);
+            wallL.transform.SetParent(env);
+            wallL.transform.position = new Vector3(-7f, 1.8f, 0f);
+            wallL.transform.localScale = new Vector3(0.8f, 3.6f, 36f);
+            wallL.GetComponent<Renderer>().sharedMaterial = matConcrete;
+
             var wallR = GameObject.CreatePrimitive(PrimitiveType.Cube);
             wallR.name = "Wall_R";
-            wallR.transform.position = new Vector3(8f, 2f, 0f);
-            wallR.transform.localScale = new Vector3(1f, 4f, 40f);
+            wallR.transform.SetParent(env);
+            wallR.transform.position = new Vector3(7f, 1.8f, 0f);
+            wallR.transform.localScale = new Vector3(0.8f, 3.6f, 36f);
+            wallR.GetComponent<Renderer>().sharedMaterial = matConcrete;
+
+            // Lantern pools guiding the player down the street
+            float[] lanternZ = { 10f, 2f, -5f };
+            for (int i = 0; i < lanternZ.Length; i++)
+            {
+                float side = (i % 2 == 0) ? -4.5f : 4.5f;
+                var lPos = new Vector3(side, 0f, lanternZ[i]);
+                PlaceKitPiece("M_Lantern", lPos, Quaternion.identity, Vector3.one, matMetal, env);
+
+                var bulb = new GameObject($"Lantern_Light_{i}");
+                bulb.transform.SetParent(env);
+                bulb.transform.position = lPos + new Vector3(0f, 2.2f, 0f);
+                var pt = bulb.AddComponent<Light>();
+                pt.type = LightType.Point;
+                pt.color = new Color(1.0f, 0.72f, 0.36f);
+                pt.intensity = 2.8f;
+                pt.range = 10f;
+            }
+
+            // Mirror house / shrine at the end of the street using the modular Japanese OBJ kit
+            var shrine = new GameObject("Mirror_Shrine").transform;
+            shrine.SetParent(env);
+            Vector3 origin = new Vector3(0f, 0f, -11f);
+
+            PlaceKitPiece("M_Floor_Slab", origin, Quaternion.identity, new Vector3(2.2f, 1f, 2f), matCedar, shrine);
+            PlaceKitPiece("M_Tatami_Mat", origin + new Vector3(0f, 0.08f, 0.4f), Quaternion.identity, new Vector3(1.5f, 1f, 1.5f), matTatami, shrine);
+            PlaceKitPiece("M_Roof_Slab", origin + new Vector3(0f, 3.6f, 0f), Quaternion.identity, new Vector3(2.4f, 1f, 2.2f), matCedar, shrine);
+
+            PlaceKitPiece("M_Pillar", origin + new Vector3(-3.2f, 0f, 1.8f), Quaternion.identity, Vector3.one, matCedar, shrine);
+            PlaceKitPiece("M_Pillar", origin + new Vector3(3.2f, 0f, 1.8f), Quaternion.identity, Vector3.one, matCedar, shrine);
+            PlaceKitPiece("M_Wall_Corner", origin + new Vector3(-3.6f, 0f, -1.6f), Quaternion.identity, Vector3.one, matCedar, shrine);
+            PlaceKitPiece("M_Wall_Corner", origin + new Vector3(3.6f, 0f, -1.6f), Quaternion.Euler(0f, 90f, 0f), Vector3.one, matCedar, shrine);
+            PlaceKitPiece("M_Wall_Straight", origin + new Vector3(0f, 0f, -2.0f), Quaternion.identity, new Vector3(2f, 1f, 1f), matCedar, shrine);
+            PlaceKitPiece("M_Shoji_Panel", origin + new Vector3(-2.4f, 0f, 1.8f), Quaternion.identity, Vector3.one, matShoji, shrine);
+            PlaceKitPiece("M_Shoji_Panel", origin + new Vector3(2.4f, 0f, 1.8f), Quaternion.identity, Vector3.one, matShoji, shrine);
+        }
+
+        private static void BuildAudioBeds()
+        {
+            var audioRoot = new GameObject("Audio_Beds").transform;
+            AttachLoop(audioRoot, "Bed_Rain", "Assets/Audio/Beds/amb_rain_drizzle.ogg", 0.35f, false, Vector3.zero);
+            AttachLoop(audioRoot, "Bed_Wind", "Assets/Audio/Beds/amb_wind_low.ogg", 0.25f, false, Vector3.zero);
+            AttachLoop(audioRoot, "Bed_Dread", "Assets/Audio/Music/muz_drone_dread.ogg", 0.45f, true, new Vector3(0f, 1.5f, -10f));
+        }
+
+        private static void AttachLoop(Transform parent, string name, string clipPath, float volume, bool spatial, Vector3 pos)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
+            if (clip == null) return;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent);
+            go.transform.position = pos;
+            var src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = true;
+            src.volume = volume;
+            src.spatialBlend = spatial ? 1f : 0f;
+            src.maxDistance = 24f;
         }
 
         private static void BuildPlayer()
@@ -93,7 +231,7 @@ namespace Kage.Editor
             cc.height = 1.78f;
             cc.radius = 0.3f;
 
-            var fpc = player.AddComponent<FirstPersonController>();
+            player.AddComponent<FirstPersonController>();
 
             var camPivot = new GameObject("CameraPivot");
             camPivot.transform.SetParent(player.transform);
@@ -104,17 +242,20 @@ namespace Kage.Editor
             cam.transform.SetParent(camPivot.transform);
             var camera = cam.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.black;
+            camera.backgroundColor = new Color(0.02f, 0.03f, 0.05f);
             camera.farClipPlane = 120f;
+            cam.AddComponent<AudioListener>();
 
-            // Flashlight mounted under the camera.
+            // Flashlight mounted under the camera
             var torch = new GameObject("Flashlight");
             torch.transform.SetParent(cam.transform);
             torch.transform.localPosition = new Vector3(0.18f, -0.12f, 0.25f);
             var spot = torch.AddComponent<Light>();
             spot.type = LightType.Spot;
-            spot.color = new Color(1f, 0.95f, 0.82f);
-            spot.spotAngle = 38f;
+            spot.color = new Color(1f, 0.94f, 0.80f);
+            spot.spotAngle = 42f;
+            spot.range = 24f;
+            spot.intensity = 3.2f;
             torch.AddComponent<Flashlight>();
 
             player.AddComponent<Footsteps>();
@@ -122,19 +263,20 @@ namespace Kage.Editor
             player.AddComponent<MemoryRecorder>();
         }
 
-        private static void BuildMirror()
+        private static void BuildMirror(Material frameMat)
         {
             var mirror = new GameObject("Mirror");
-            mirror.transform.position = new Vector3(0f, 1.6f, -10f);
-            mirror.transform.rotation = Quaternion.Euler(0f, 0f, 0f); // faces +Z (toward player)
+            mirror.transform.position = new Vector3(0f, 1.6f, -10.5f);
+            mirror.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+
             var mesh = mirror.AddComponent<MeshFilter>();
             mesh.mesh = new Mesh();
-            // Simple quad for the mirror surface.
-            var verts = new[] { new Vector3(-1.5f, -1f, 0), new Vector3(1.5f, -1f, 0), new Vector3(1.5f, 1f, 0), new Vector3(-1.5f, 1f, 0) };
+            var verts = new[] { new Vector3(-1.4f, -1.0f, 0), new Vector3(1.4f, -1.0f, 0), new Vector3(1.4f, 1.0f, 0), new Vector3(-1.4f, 1.0f, 0) };
             mesh.mesh.vertices = verts;
             mesh.mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.mesh.RecalculateNormals();
-            mirror.AddComponent<MeshRenderer>();
+            var mr = mirror.AddComponent<MeshRenderer>();
+            if (frameMat != null) mr.sharedMaterial = frameMat;
             mirror.AddComponent<ReflectionPuzzle>();
         }
 
@@ -164,14 +306,10 @@ namespace Kage.Editor
             canvas.AddComponent<UnityEngine.UI.CanvasScaler>();
             canvas.AddComponent<UnityEngine.UI.GraphicRaycaster>();
 
-            var tracker = new GameObject("ObjectiveTracker");
-            tracker.AddComponent<ObjectiveTracker>();
-            var subs = new GameObject("SubtitleSystem");
-            subs.AddComponent<SubtitleSystem>();
-            var touch = new GameObject("TouchControls");
-            touch.AddComponent<TouchControls>();
-            var menu = new GameObject("MenuSystem");
-            menu.AddComponent<MenuSystem>();
+            new GameObject("ObjectiveTracker").AddComponent<ObjectiveTracker>();
+            new GameObject("SubtitleSystem").AddComponent<SubtitleSystem>();
+            new GameObject("TouchControls").AddComponent<TouchControls>();
+            new GameObject("MenuSystem").AddComponent<MenuSystem>();
         }
 
         private static void AddToBuildSettings(string path)
