@@ -23,6 +23,7 @@ namespace Kage.Editor
             {
                 Debug.Log("[KAGE] BuildAndroid: building scene...");
                 SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
+                ChapterSceneBuilder.BuildAll(); // ensure all 4 remaining chapter scenes exist + registered
                 Debug.Log("[KAGE] BuildAndroid: scene ready, configuring Android...");
                 Directory.CreateDirectory(Path.GetDirectoryName(AndroidOut));
                 PlayerSettings.companyName = "KAGE";
@@ -59,6 +60,7 @@ namespace Kage.Editor
             {
                 Debug.Log("[KAGE] BuildWindows: building scene...");
                 SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
+                ChapterSceneBuilder.BuildAll(); // ensure all 4 remaining chapter scenes exist + registered
                 Debug.Log("[KAGE] BuildWindows: scene ready, configuring Windows...");
                 PlayerSettings.companyName = "KAGE";
                 PlayerSettings.productName = "KAGE";
