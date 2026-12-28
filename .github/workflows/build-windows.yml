@@ -1,9 +1,8 @@
 name: build-windows
 
-# Windows x64 IL2CPP via game-ci on a Windows runner (MSVC toolchain). game-ci activates the
-# Unity licence in-container from UNITY_EMAIL + UNITY_PASSWORD (the .ulf secret is used if
-# present, else credential activation). Self-diagnoses via ::error::.
-# Push-trigger only (workflow_dispatch needs the default branch).
+# Windows x64 IL2CPP built with Unity batchmode in the unityci/editor container (Unity on Linux
+# can target Windows), using the same in-container licence activation as compile.yml
+# (UNITY_EMAIL + UNITY_PASSWORD). Self-diagnoses via ::error::. Push-trigger only.
 
 on:
   push:
@@ -16,7 +15,10 @@ permissions:
 jobs:
   windows:
     name: Windows x64 IL2CPP
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      options: --user root
     env:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -24,34 +26,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Licence preflight
+      - name: Activate licence (self-contained)
         if: always()
-        shell: bash
         run: |
-          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
-            echo "::error::UNITY_EMAIL / UNITY_PASSWORD missing — cannot activate licence"
-            exit 1
-          fi
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::notice::UNITY_LICENSE not set; game-ci will activate with credentials"
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          LICDIR=/root/.local/share/unity3d/Unity
+          mkdir -p "$LICDIR"
+          LOG=/tmp/lic-activate.log
+          : > "$LOG"
+          if [ -n "${UNITY_LICENSE:-}" ]; then
+            printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
+            echo "::notice::using UNITY_LICENSE secret"
           else
-            echo "::notice::UNITY_LICENSE present"
+            echo "::notice::activating with UNITY_EMAIL + UNITY_PASSWORD"
+            "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
+          exit 0
 
       - name: Build Windows x64 (IL2CPP)
         if: always()
-        uses: game-ci/unity-builder@v4
-        with:
-          UnityVersion: "6000.0.58f1"
-          buildTarget: "windows"
-          buildMethod: "il2cpp"
-          artifactName: "KAGE-Windows-x64.exe"
-          refreshLibrary: "true"
+        run: |
+          mkdir -p builds
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-windows.log \
+            -projectPath . -executeMethod Kage.Editor.BuildScript.BuildWindows || true
+          if [ ! -f builds/KAGE-Windows-x64/KAGE.exe ]; then
+            echo "::error::Windows exe not produced"
+            grep -nE "error|Error|BUILD FAILED|Exception" /tmp/build-windows.log | tail -30 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::Windows build produced"
 
       - name: Upload Windows artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-build
-          path: builds/*.exe
+          path: builds/KAGE-Windows-x64
           if-no-files-found: error

@@ -1,8 +1,8 @@
 name: build-android
 
-# ARM64 APK. Self-activates the Unity licence in-container from UNITY_EMAIL + UNITY_PASSWORD
-# (the .ulf secret is used if present, else credential activation). Self-diagnoses via ::error::.
-# Push-trigger only (workflow_dispatch needs the default branch).
+# ARM64 APK built with Unity batchmode in the unityci/editor Android container, using the same
+# in-container licence activation as compile.yml (UNITY_EMAIL + UNITY_PASSWORD). Self-diagnoses
+# via ::error::. Push-trigger only.
 
 on:
   push:
@@ -16,6 +16,9 @@ jobs:
   apk:
     name: Android ARM64 APK
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-android-3
+      options: --user root
     env:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -23,30 +26,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Licence preflight + self-activation
+      - name: Activate licence (self-contained)
         if: always()
         run: |
-          set -euo pipefail
-          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
-            echo "::error::UNITY_EMAIL / UNITY_PASSWORD missing — cannot activate licence"
-            exit 1
-          fi
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::notice::UNITY_LICENSE not set; game-ci will activate with credentials"
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          LICDIR=/root/.local/share/unity3d/Unity
+          mkdir -p "$LICDIR"
+          LOG=/tmp/lic-activate.log
+          : > "$LOG"
+          if [ -n "${UNITY_LICENSE:-}" ]; then
+            printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
+            echo "::notice::using UNITY_LICENSE secret"
           else
-            echo "::notice::UNITY_LICENSE present"
+            echo "::notice::activating with UNITY_EMAIL + UNITY_PASSWORD"
+            "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
+          exit 0
 
       - name: Build APK (ARM64, IL2CPP)
         if: always()
-        uses: game-ci/unity-builder@v4
-        with:
-          UnityVersion: "6000.0.58f1"
-          buildTarget: "android"
-          androidBuildTarget: "arm64-v8a"
-          buildMethod: "il2cpp"
-          artifactName: "KAGE-Android-ARM64.apk"
-          refreshLibrary: "true"
+        run: |
+          mkdir -p builds
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-android.log \
+            -projectPath . -executeMethod Kage.Editor.BuildScript.BuildAndroid || true
+          if [ ! -f builds/KAGE-Android-ARM64.apk ]; then
+            echo "::error::APK not produced"
+            grep -nE "error|Error|BUILD FAILED|Exception" /tmp/build-android.log | tail -30 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::APK built"
 
       - name: Upload APK artifact
         if: always()
