@@ -19,7 +19,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "Assets", "Art", "Textures")
-SIZE = 512
+SIZE = 2048
 
 sys.path.insert(0, ROOT)
 from tools.kage_assets import manifest as M  # noqa: E402

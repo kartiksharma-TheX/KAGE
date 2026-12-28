@@ -43,8 +43,10 @@ jobs:
           fi
           exit 0
 
-      - name: Generate Blender 5.0 hero assets
+      - name: Generate native 2K PBR textures + Blender 5.0 hero assets
         run: |
+          python3 -m pip install -q numpy pillow || true
+          python3 -m tools.kage_assets.procgen_textures && echo "::notice::Generated native 2K (2048x2048) PBR textures" || echo "::warning::2K texture regen skipped"
           apt-get update -qq && apt-get install -y -qq blender || true
           if command -v blender >/dev/null 2>&1; then
             mkdir -p Assets/Art/Characters/KAGE Assets/Art/Props
