@@ -24,6 +24,10 @@ namespace Kage.Editor
                 Debug.Log("[KAGE] BuildAndroid: building scene...");
                 SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
                 Debug.Log("[KAGE] BuildAndroid: scene ready, configuring Android...");
+                Directory.CreateDirectory(Path.GetDirectoryName(AndroidOut));
+                PlayerSettings.companyName = "KAGE";
+                PlayerSettings.productName = "KAGE";
+                PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.kage.tsukimori");
                 EditorUserBuildSettings.SetPlatformSettings("Android", "ScriptingBackend", "il2cpp");
                 EditorUserBuildSettings.SetPlatformSettings("Android", "ApiCompatibilityLevel", "NETStandard");
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -94,6 +98,14 @@ namespace Kage.Editor
             else
             {
                 Debug.LogError($"[KAGE] BUILD FAILED: {report.summary.result} ({report.summary.totalErrors} errors)");
+                foreach (var step in report.steps)
+                {
+                    foreach (var msg in step.messages)
+                    {
+                        if (msg.type == LogType.Error || msg.type == LogType.Exception || msg.type == LogType.Warning)
+                            Debug.LogError($"[KAGE] STEP[{step.name}] {msg.type}: {msg.content}");
+                    }
+                }
                 EditorApplication.Exit(1);
             }
         }
