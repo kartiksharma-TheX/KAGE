@@ -7,7 +7,8 @@ re-explain anything; everything needed is in the repository.
 2. `docs/PROJECT_STATE.md` — what is done, what is blocked, the next three actions.
 3. `docs/AUTONOMOUS_PLAN.md` — the ordered work plan (licence → vertical slice → campaign).
 4. `docs/REQUIREMENT_TRACEABILITY.md` — every requirement from both briefs and its true status.
-5. `docs/PHASE01_AUDIT.md` + `docs/BUILD_SETUP.md` — environment facts and licence setup.
+5. `docs/QUALITY_BAR.md` — the collaborator's taste: cinematics, reflections, fear level (BINDING).
+6. `docs/PHASE01_AUDIT.md` + `docs/BUILD_SETUP.md` — environment facts and licence setup.
 
 ## Immediate first actions (no questions)
 ```bash
