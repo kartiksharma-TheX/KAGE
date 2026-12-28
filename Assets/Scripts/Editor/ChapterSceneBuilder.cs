@@ -92,7 +92,9 @@ namespace Kage.Editor
 
             AddBed("Bed_Forest", "Assets/Audio/Beds/amb_forest_night.ogg", 0.45f);
             AddBed("Bed_Wind", "Assets/Audio/Beds/amb_wind_low.ogg", 0.30f);
-            AddPlayer(new Vector3(0f, 0.1f, 16f));
+            var forestPlayer = AddPlayer(new Vector3(0f, 0.1f, 16f));
+            var forestRain = new GameObject("Forest_Rain_VFX").AddComponent<RainVfx>();
+            forestRain.followTarget = forestPlayer.transform;
             AddPortal("Portal_To_Shrine", new Vector3(0f, 1f, -14f), "Reflection_Shrine", "chapter_forest_complete");
 
             SaveAndRegister(scene, Scenes[2]);
@@ -128,10 +130,17 @@ namespace Kage.Editor
             var exit = new GameObject("Shrine_Exit");
             exit.transform.position = new Vector3(0f, 0.5f, 14f);
 
-            var ender = new GameObject("Shrine_Ending_Controller").AddComponent<ShrineEndingController>();
+            var enderGo = new GameObject("Shrine_Ending_Controller");
+            var ender = enderGo.AddComponent<ShrineEndingController>();
+            var endScreen = enderGo.AddComponent<EndingScreen>();
             ender.player = player.transform;
             ender.kage = kage.transform;
             ender.shrineExit = exit.transform;
+            ender.endingScreen = endScreen;
+
+            var shrineVig = new GameObject("Shrine_Tension_Vignette").AddComponent<TensionVignette>();
+            shrineVig.player = player.transform;
+            shrineVig.dreadSource = kage.transform;
 
             SaveAndRegister(scene, Scenes[3]);
         }

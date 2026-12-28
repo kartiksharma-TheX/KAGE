@@ -14,6 +14,7 @@ namespace Kage.Core
         public Transform kage;
         public Transform shrineExit;
         public HorrorAtmosphere atmosphere;
+        public EndingScreen endingScreen;
 
         private bool _resolved;
 
@@ -43,6 +44,7 @@ namespace Kage.Core
             var ending = EndingSystem.EvaluateEnding();
             EndingSystem.CommitEnding(ending);
             Debug.Log($"[KAGE] Ending reached: {EndingSystem.GetEndingTitle(ending)}");
+            if (endingScreen != null) endingScreen.Show(ending);
         }
     }
 }
