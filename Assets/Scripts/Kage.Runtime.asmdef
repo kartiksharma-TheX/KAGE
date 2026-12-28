@@ -1,0 +1,10 @@
+{
+  "name": "Kage.Runtime",
+  "rootNamespace": "Kage",
+  "references": ["Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "UnityEngine.UI"],
+  "includePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "defineConstraints": []
+}

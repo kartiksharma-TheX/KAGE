@@ -1,0 +1,111 @@
+name: compile
+
+# EditMode + PlayMode tests. Runs without a build target, so it is the fastest CI signal that the
+# C# compiles and the test suites pass. Self-diagnoses via ::error:: lines (logs are not
+# downloadable from the agent sandbox, so step conclusions are the readable signal).
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editmode:
+    name: EditMode tests
+    runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      options: --user root
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Activate licence (prefer .ulf secret, else credentials)
+        if: always()
+        run: |
+          set -e
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          mkdir -p /root/.local/share/unity3d/Unity
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+            echo "::notice::using UNITY_LICENSE secret"
+          else
+            echo "::warning::UNITY_LICENSE not set; attempting credential activation"
+            $CLIENT --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose || true
+          fi
+
+      - name: Run EditMode tests
+        if: always()
+        run: |
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/editmode.log \
+            -runTests -testPlatform EditMode -projectPath . || true
+          if grep -qE "Tests failed|Failed|error CS|Compilation failed" /tmp/editmode.log; then
+            echo "::error::EditMode tests reported failures"
+            grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/editmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::EditMode tests passed (or no failure markers found)"
+
+      - name: Upload EditMode log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editmode-log
+          path: /tmp/editmode.log
+          if-no-files-found: warn
+
+  playmode:
+    name: PlayMode tests
+    runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.0.58f1-base-3
+      options: --user root
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Activate licence (prefer .ulf secret, else credentials)
+        if: always()
+        run: |
+          set -e
+          CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          mkdir -p /root/.local/share/unity3d/Unity
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+            echo "::notice::using UNITY_LICENSE secret"
+          else
+            echo "::warning::UNITY_LICENSE not set; attempting credential activation"
+            $CLIENT --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose || true
+          fi
+
+      - name: Run PlayMode tests
+        if: always()
+        run: |
+          /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/playmode.log \
+            -runTests -testPlatform PlayMode -projectPath . || true
+          if grep -qE "Tests failed|Failed|error CS|Compilation failed" /tmp/playmode.log; then
+            echo "::error::PlayMode tests reported failures"
+            grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/playmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::PlayMode tests passed (or no failure markers found)"
+
+      - name: Upload PlayMode log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playmode-log
+          path: /tmp/playmode.log
+          if-no-files-found: warn

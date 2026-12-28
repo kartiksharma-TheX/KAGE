@@ -1,0 +1,100 @@
+{
+  "blender": "5.3.1",
+  "reflectance": [
+    {
+      "case": "dielectric IOR 1.5",
+      "expected": 0.04,
+      "measured": 0.04
+    },
+    {
+      "case": "dielectric IOR 1.33",
+      "expected": 0.02006,
+      "measured": 0.02006
+    },
+    {
+      "case": "IOR 1.5, Specular IOR Level 0.25",
+      "expected": 0.02,
+      "measured": 0.02
+    },
+    {
+      "case": "metal base 0.6",
+      "expected": 0.6,
+      "measured": 0.6
+    }
+  ],
+  "transmission": {
+    "base_colour": 0.5,
+    "surfaces_crossed": 2,
+    "measured_through": 0.4997
+  },
+  "absorption": {
+    "gltf_attenuation_colour": [
+      0.2,
+      0.6,
+      0.9
+    ],
+    "distance_m": 0.1,
+    "copied_straight_into_blender": [
+      0.4493,
+      0.6703,
+      0.9048
+    ],
+    "expected_if_copied": [
+      0.4493,
+      0.6703,
+      0.9048
+    ],
+    "converted_with_absorption_for_blender": [
+      0.2,
+      0.6,
+      0.9
+    ]
+  },
+  "anisotropy": {
+    "isotropic": {
+      "spread_along_tangent_px": 4.51,
+      "spread_across_tangent_px": 4.51
+    },
+    "anisotropy_0.8": {
+      "spread_along_tangent_px": 8.48,
+      "spread_across_tangent_px": 2.51
+    },
+    "rotation_0.25": {
+      "spread_along_tangent_px": 2.51,
+      "spread_across_tangent_px": 8.48
+    }
+  },
+  "radial_tangent": {
+    "abs_tangent_xyz_at_plus_x": [
+      0.097,
+      0.995,
+      0.007
+    ]
+  },
+  "screen_colour": {
+    "white": {
+      "source": "#FFFFFF",
+      "Standard": "#FFFFFF",
+      "AgX": "#C5C5C5",
+      "Khronos PBR Neutral": "#EFEFEF"
+    },
+    "brand_blue": {
+      "source": "#1E6BFF",
+      "Standard": "#1E6BFF",
+      "AgX": "#407DCF",
+      "Khronos PBR Neutral": "#2366F0"
+    },
+    "warm_orange": {
+      "source": "#FF7A1A",
+      "Standard": "#FF7A1A",
+      "AgX": "#D37A3C",
+      "Khronos PBR Neutral": "#F07423"
+    },
+    "mid_grey": {
+      "source": "#808080",
+      "Standard": "#808080",
+      "AgX": "#808080",
+      "Khronos PBR Neutral": "#747474"
+    }
+  }
+}

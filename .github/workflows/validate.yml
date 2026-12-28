@@ -1,0 +1,51 @@
+name: validate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-validation:
+    name: Skills, manifests and asset integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pipeline dependencies
+        run: pip install -r tools/requirements.txt
+
+      - name: Skill installation audit (router, frontmatter, lockfiles, KAGE coverage)
+        run: python3 tools/verify_skills.py
+
+      - name: Asset manifest, texture, audio and mesh verification
+        run: python3 tools/kage_assets/verify.py --all
+
+      - name: Licence gate (no pending rows, hashes match) -- advisory until release
+        run: python3 tools/kage_assets/verify.py --all --strict || echo "::warning::pending licence rows exist"
+
+      - name: Guard against committed credentials
+        run: |
+          if git grep -nE "UNITY_LICENSE|UNITY_PASSWORD|BEGIN (RSA|OPENSSH|PRIVATE) KEY|keystore" \
+              -- . ':!*.md' ':!.github/workflows/*' ':!tools/*'; then
+            echo "::error::possible secret committed"; exit 1
+          fi
+          echo "no credential patterns found"
+
+      - name: Publish validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-reports
+          path: |
+            docs/SKILLS_INSTALL_REPORT.md
+            Assets/ThirdParty/*.csv
+          if-no-files-found: warn

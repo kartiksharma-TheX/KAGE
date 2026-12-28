@@ -1,0 +1,167 @@
+{
+  "note": "Skills cherry-picked from a larger collection (190 skills) because installing the whole repo would dilute retrieval. Verified by tools/verify_skills.py.",
+  "skills": {
+    "horror-style": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/horror-style/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "folk-horror-style": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/folk-horror-style/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "liminal-space-style": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/liminal-space-style/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "analog-found-footage-horror": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/analog-found-footage-horror/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "indie-horror-aesthetics": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/indie-horror-aesthetics/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "character-artist": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/character-artist/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "character-archetypes": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/character-archetypes/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "creature-artist": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/creature-artist/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "rigging": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/rigging/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "hair-groom": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/hair-groom/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "cloth-sim": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/cloth-sim/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "lighting": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/lighting/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "lookdev": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/lookdev/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "camera-cinematography": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/camera-cinematography/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "environment-artist": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/environment-artist/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "vegetation-artist": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/vegetation-artist/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "prop-artist": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/prop-artist/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "set-dressing": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/set-dressing/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "vfx-fx": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/vfx-fx/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "unity-export": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/unity-export/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "lod-pipeline": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/lod-pipeline/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "collision-proxy": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/collision-proxy/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "scene-assembly": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/scene-assembly/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "materials": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/materials/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "realistic-style": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/realistic-style/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "archviz": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/archviz/SKILL.md",
+      "sourceType": "github-manual"
+    },
+    "historical-worlds": {
+      "source": "arjun988/blender-skills",
+      "commit": "357fc8f940ecebb71ded65d114c1f4b8ee115c26",
+      "skillPath": ".claude/skills/historical-worlds/SKILL.md",
+      "sourceType": "github-manual"
+    }
+  }
+}

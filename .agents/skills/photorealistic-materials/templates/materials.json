@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "units": "Colours are linear sRGB (Rec.709 primaries), not hex or sRGB-encoded values. Lengths are metres. IOR is at about 589 nm.",
+  "materials": {
+    "anodised_blue": {
+      "label": "Anodised aluminium, blue",
+      "class": "tinted_metal",
+      "principled": {
+        "Base Color": [0.05, 0.17, 0.42],
+        "Metallic": 1.0,
+        "Roughness": 0.36
+      },
+      "wear": {"grain_m": 0.0012, "grain_bump_m": 0.000012, "smudge_m": 0.018, "smudge_roughness": 0.07},
+      "provenance": "Art-directed dye colour. Roughness represents a bead-blasted substrate under dyed oxide."
+    },
+    "anodised_black": {
+      "label": "Anodised aluminium, black",
+      "class": "tinted_metal",
+      "principled": {
+        "Base Color": [0.022, 0.022, 0.025],
+        "Metallic": 1.0,
+        "Roughness": 0.42,
+        "Coat Weight": 1.0,
+        "Coat Roughness": 0.3,
+        "Coat IOR": 1.6
+      },
+      "wear": {"grain_m": 0.0012, "grain_bump_m": 0.000012, "smudge_m": 0.02, "smudge_roughness": 0.08},
+      "provenance": "Art-directed. The coat stands in for the sealed oxide surface; its IOR of 1.6 is an assumption, not a measurement."
+    },
+    "brushed_steel": {
+      "label": "Brushed stainless steel",
+      "class": "metal",
+      "principled": {
+        "Base Color": [0.669, 0.639, 0.598],
+        "Metallic": 1.0,
+        "Roughness": 0.32,
+        "Anisotropic": 0.8,
+        "Anisotropic Rotation": 0.25
+      },
+      "tangent": "radial_z",
+      "wear": {"streak_m": 0.0007, "streak_stretch": 40.0, "streak_roughness": 0.08, "smudge_m": 0.025, "smudge_roughness": 0.05},
+      "provenance": "Base colour: stainless steel, physicallybased.info (CC0). Roughness and anisotropy art-directed. Circumferential (lathe) grooves, so the highlight is rotated a quarter turn to run along the axis."
+    },
+    "polished_aluminium": {
+      "label": "Polished aluminium",
+      "class": "metal",
+      "principled": {
+        "Base Color": [0.916, 0.923, 0.924],
+        "Metallic": 1.0,
+        "Roughness": 0.08,
+        "Specular Tint": [0.91, 0.936, 0.959]
+      },
+      "wear": {"smudge_m": 0.02, "smudge_roughness": 0.06},
+      "provenance": "Base colour and F82 edge tint: aluminium, physicallybased.info (CC0)."
+    },
+    "clear_glass": {
+      "label": "Clear soda-lime glass",
+      "class": "glass",
+      "principled": {
+        "Base Color": [1.0, 1.0, 1.0],
+        "Roughness": 0.0,
+        "IOR": 1.52,
+        "Transmission Weight": 1.0
+      },
+      "attenuation": {"color": [0.86, 0.97, 0.92], "distance_m": 0.1},
+      "thickness_m": 0.1,
+      "provenance": "IOR: soda-lime glass, physicallybased.info (CC0). Green attenuation art-directed."
+    },
+    "frosted_glass": {
+      "label": "Frosted glass",
+      "class": "glass",
+      "principled": {
+        "Base Color": [1.0, 1.0, 1.0],
+        "Roughness": 0.38,
+        "IOR": 1.52,
+        "Transmission Weight": 1.0
+      },
+      "attenuation": {"color": [0.86, 0.97, 0.92], "distance_m": 0.1},
+      "thickness_m": 0.1,
+      "provenance": "IOR as clear glass. Roughness art-directed for an acid-etched look."
+    },
+    "glossy_plastic": {
+      "label": "Glossy acrylic, red",
+      "class": "dielectric",
+      "principled": {
+        "Base Color": [0.52, 0.035, 0.028],
+        "Roughness": 0.1,
+        "IOR": 1.49
+      },
+      "wear": {"smudge_m": 0.015, "smudge_roughness": 0.1},
+      "provenance": "IOR: PMMA. Pigment colour art-directed."
+    },
+    "soft_touch_plastic": {
+      "label": "Soft-touch coating, graphite",
+      "class": "dielectric",
+      "principled": {
+        "Base Color": [0.045, 0.048, 0.056],
+        "Roughness": 0.58,
+        "IOR": 1.5,
+        "Sheen Weight": 0.25,
+        "Sheen Roughness": 0.35
+      },
+      "wear": {"grain_m": 0.0008, "grain_bump_m": 0.000006, "smudge_m": 0.02, "smudge_roughness": -0.1},
+      "provenance": "Art-directed. Negative smudge roughness: skin oil makes a matte coating shinier."
+    },
+    "rubber": {
+      "label": "Black rubber",
+      "class": "dielectric",
+      "principled": {
+        "Base Color": [0.033, 0.033, 0.034],
+        "Roughness": 0.78,
+        "IOR": 1.5
+      },
+      "wear": {"grain_m": 0.0016, "grain_bump_m": 0.00004, "smudge_m": 0.02, "smudge_roughness": -0.08},
+      "provenance": "Art-directed, kept just above the sRGB 50 lower bound."
+    },
+    "display_glass": {
+      "label": "Display cover glass, screen off",
+      "class": "screen",
+      "principled": {
+        "Base Color": [0.003, 0.003, 0.004],
+        "Roughness": 0.03,
+        "IOR": 1.51
+      },
+      "wear": {"smudge_m": 0.012, "smudge_roughness": 0.14},
+      "provenance": "IOR: aluminosilicate cover glass, about 1.5. Screen-off black is art-directed."
+    }
+  }
+}
