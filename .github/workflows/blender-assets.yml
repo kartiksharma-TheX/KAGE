@@ -24,22 +24,26 @@ jobs:
           sudo apt-get install -y -qq blender
           blender --version | head -n 1
 
-      - name: Generate KAGE_Figure.obj
+      - name: Generate KAGE_Figure.obj + Hero Horror Props
         run: |
-          mkdir -p Assets/Art/Characters/KAGE
+          mkdir -p Assets/Art/Characters/KAGE Assets/Art/Props
           blender --background --python tools/blender/generate_kage_character.py 2>&1 | tee /tmp/blender.log
-          if [ ! -f Assets/Art/Characters/KAGE/KAGE_Figure.obj ]; then
-            ERR=$(tail -n 15 /tmp/blender.log | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
-            echo "::error::BLENDER_ERR=$ERR"
-            echo "::error::KAGE_Figure.obj was not produced"
-            exit 1
-          fi
-          INFO=$(grep "\[KAGE-BLENDER\]" /tmp/blender.log | tail -n 1)
-          echo "::notice::$INFO"
+          blender --background --python tools/blender/generate_horror_props.py 2>&1 | tee -a /tmp/blender.log
+          for f in Assets/Art/Characters/KAGE/KAGE_Figure.obj Assets/Art/Props/Shrine_Torii.obj Assets/Art/Props/Stone_Lantern_Toro.obj Assets/Art/Props/Mirror_OrnateFrame.obj; do
+            if [ ! -f "$f" ]; then
+              ERR=$(tail -n 15 /tmp/blender.log | tr '\n' '|' | tr -d '\r' | cut -c1-1200)
+              echo "::error::BLENDER_ERR=$ERR"
+              echo "::error::Missing $f"
+              exit 1
+            fi
+          done
+          grep "\[KAGE-BLENDER\]" /tmp/blender.log | while IFS= read -r l; do echo "::notice::$l"; done
 
-      - name: Upload KAGE_Figure.obj artifact
+      - name: Upload Blender hero assets artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kage-character-obj
-          path: Assets/Art/Characters/KAGE/*
+          name: kage-blender-hero-assets
+          path: |
+            Assets/Art/Characters/KAGE/*
+            Assets/Art/Props/*
           if-no-files-found: error
