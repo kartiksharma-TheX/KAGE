@@ -39,7 +39,7 @@ here for completeness only; **Route A is the only viable path** for this owner. 
 fails because the upstream action was retired, the owner must arrange a PC (or a collaborator with
 one) — it cannot be done from the phone.
 
-> **PC required.** Install Unity Hub, sign in with the same Unity account, then
+**PC required.** Install Unity Hub, sign in with the same Unity account, then
 Preferences → Licenses → **Add** → *Get a free personal license*. Copy the file at
 `C:\ProgramData\Unity\Unity_lic.ulf` (Windows) / `/Library/Application Support/Unity/Unity_lic.ulf`
 (macOS) / `~/.local/share/unity3d/Unity/Unity_lic.ulf` (Linux) and paste its contents into the
