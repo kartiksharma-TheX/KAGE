@@ -19,6 +19,7 @@ namespace Kage.Editor
 
         public static void BuildAndroid()
         {
+            SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
             EditorUserBuildSettings.SetPlatformSettings("Android", "ScriptingBackend", "il2cpp");
             EditorUserBuildSettings.SetPlatformSettings("Android", "ApiCompatibilityLevel", "NETStandard");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -36,6 +37,7 @@ namespace Kage.Editor
 
         public static void BuildWindows()
         {
+            SceneBuilder.Build(); // ensure the slice scene exists + is in build settings
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
             Directory.CreateDirectory(Path.GetDirectoryName(WindowsOut));
 
