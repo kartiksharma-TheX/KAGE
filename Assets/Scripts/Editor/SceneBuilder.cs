@@ -305,6 +305,12 @@ namespace Kage.Editor
             col.isTrigger = true;
             col.size = new Vector3(4f, 2f, 4f);
             cp.AddComponent<Checkpoint>();
+
+            var portal = cp.AddComponent<ChapterPortal>();
+            portal.targetSceneName = "School";
+            portal.setFlagOnEnter = "chapter_street_complete";
+            portal.requireInteractKey = true;
+
             return cp;
         }
 

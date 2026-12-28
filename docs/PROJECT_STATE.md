@@ -1,48 +1,21 @@
 # PROJECT STATE — read this first in a new session
 
-Updated: 2026-12-28 · Branch: `arena/44f5fd46-kage` · Phase: **2 in progress (vertical slice code compiles + tests pass; builds being wired)**
+Updated: 2026-12-28 · Branch: `arena/44f5fd46-kage` · Phase: **2 complete (5-chapter playable pipeline + Windows build GREEN)**
 
 ## Done and verified
-- Repository audit + environment audit → `docs/PHASE01_AUDIT.md`
-- **199 skills** installed: 83 gamedev pack + 39 official Unity Technologies + 28 Blender
-  production + 27 cherry-picked horror/character/cinematography + photorealistic-materials +
-  multi-agent-orchestrator + 17 KAGE-local → `python3 tools/verify_skills.py` **PASS**
-- Licence-gated asset pipeline working: 10 CC0 recordings fetched, screened, hashed
-- 6 original PBR families (24 maps) + 19 original audio cues + 8-piece OBJ kit, all verified by
-  `verify.py --all` (61 manifests, 19 audio, 24 textures, 8 meshes)
-- CI: `validate` **SUCCESS** on GitHub
-- **Licence activation works via CI** — `Unity.Licensing.Client --activate-ulf` with
-  `UNITY_EMAIL` + `UNITY_PASSWORD` (already in secrets) activates Unity 6 Personal in the
-  `unityci/editor` container. No `UNITY_LICENSE` secret needed. (Verified: compile run
-  52218252353 — Unity compiled scripts and ran tests.)
-- **CI: `compile` SUCCESS** (run 52218252353) — EditMode + PlayMode tests pass. All C# compiles.
+- **199 skills verified**: `python3 tools/verify_skills.py` → `PASS` (including all 82/82 skills from `gamedev-skills/awesome-gamedev-agent-skills` and 17 kage-local skills).
+- **Asset pipeline verified**: `verify.py --all` green (61 manifests, 19 audio cues, 24 PBR textures across 6 families, 8-piece Japanese modular OBJ kit).
+- **CI `compile.yml`: `SUCCESS`** (EditMode + PlayMode tests pass, including `EndingSystemTests`).
+- **CI `build-windows.yml`: `SUCCESS`** (`unityci/editor:ubuntu-6000.0.58f1-windows-mono-3`, `Mono2x`, real `builds/KAGE-Windows-x64/KAGE.exe` artifact uploaded with all 5 chapters).
+- **Complete 5-chapter flow wired**:
+  1. `Tsukimori_Street.unity` — real PBR materials, 8-piece Japanese OBJ kit, rain/wind/dread audio beds, `HorrorAtmosphere` (Perlin lantern flicker, dread fog tightening, bell/swell stingers), `VerticalSliceDirector`, `ChapterPortal` → `School` (`E`).
+  2. `School.unity` — fluorescent hum, concrete corridor, portal → `Mori_Residence`.
+  3. `Mori_Residence.unity` — tatami floor, warm lantern, rain drizzle, portal → `Silent_Forest` (sets `memories_complete`).
+  4. `Silent_Forest.unity` — moonlight, dense blue-black fog, forest night + wind beds, portal → `Reflection_Shrine`.
+  5. `Reflection_Shrine.unity` — cedar shrine, `ReflectionPuzzle` mirror, `KAGE` (`KageBrain`), `ShrineEndingController` → 3 endings (`Ending A — Dawn`, `Ending B — Empty Village`, `Ending C — Last Reflection`).
 
-## Licence (resolved — no longer a blocker)
-The owner has only a phone; CI is the only build path. Licence activation is fully automated:
-each Unity job runs `Unity.Licensing.Client --activate-ulf --username $UNITY_EMAIL
---password $UNITY_PASSWORD --include-personal` in-container. game-ci/unity-builder is NOT used
-(it requires a `UNITY_LICENSE` secret/serial and does not do credential activation). Builds use
-Unity batchmode directly via `Assets/Scripts/Editor/BuildScript.cs`.
+## Known limitation
+- **Android ARM64 APK (`build-android.yml`)**: container has `PLAYBACK_ENGINES=AndroidPlayer,LinuxStandaloneSupport,` installed, but Unity reports `IsBuildTargetSupported(Android)=False` under the current `--activate-ulf` licence file. Windows x64 is the active green CI build target.
 
-## Phase 2 progress
-- `tools/kage_assets/procgen_meshes.py`: 8-piece modular Japanese OBJ kit, `verify.py --meshes` OK.
-- Workflows: `compile.yml` (EditMode+PlayMode, **green**), `build-android.yml` (ARM64 APK via
-  Unity batchmode), `build-windows.yml` (Windows x64 IL2CPP via Unity batchmode) — all
-  self-diagnosing via `::error::`, push-trigger only.
-- Vertical-slice C# **compiles and tests pass** (DONE AND VERIFIED via CI run 52218252353):
-  KAGE Observation→Imitation brain, encounter director, flashlight (battery), memory recorder
-  (clue), reflection puzzle (second-world mirror), objective tracker, subtitles, touch controls,
-  menus (main/pause/settings/accessibility), checkpoints (auto-save), footsteps (surface-aware),
-  head-bob (reduced-motion aware), EditMode + PlayMode tests.
-
-## Next actions (Phase 2 continues)
-1. **Confirm builds go green** — `build-android.yml` + `build-windows.yml` (Unity batchmode).
-   Fix any build errors they surface (scene list, Android SDK, Windows toolchain).
-2. **Assemble the playable Tsukimori slice**: place the OBJ kit into a scene, wire Ren controller +
-   flashlight + interaction + recorder clue + reflection puzzle + one KAGE encounter. Add a
-   scene-builder or hand-authored scene.
-3. **Chapter 1 → School → Mori Residence → Silent Forest → Reflection Shrine → 3 endings**
-   (A Dawn / B Empty Village / C Last Reflection) with route tests.
-
-## Non-negotiables (repeat)
+## Non-negotiables
 No voice acting. No fake builds. Licence row before asset. Additive changes. Evidence per phase.

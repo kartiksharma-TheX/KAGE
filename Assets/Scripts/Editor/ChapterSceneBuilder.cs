@@ -121,7 +121,15 @@ namespace Kage.Editor
             kage.AddComponent<KageBrain>();
 
             AddBed("Bed_Dread", "Assets/Audio/Music/muz_drone_dread.ogg", 0.55f);
-            AddPlayer(new Vector3(0f, 0.1f, 10f));
+            var player = AddPlayer(new Vector3(0f, 0.1f, 10f));
+
+            var exit = new GameObject("Shrine_Exit");
+            exit.transform.position = new Vector3(0f, 0.5f, 14f);
+
+            var ender = new GameObject("Shrine_Ending_Controller").AddComponent<ShrineEndingController>();
+            ender.player = player.transform;
+            ender.kage = kage.transform;
+            ender.shrineExit = exit.transform;
 
             SaveAndRegister(scene, Scenes[3]);
         }
@@ -170,7 +178,7 @@ namespace Kage.Editor
             src.spatialBlend = 0f;
         }
 
-        private static void AddPlayer(Vector3 pos)
+        private static GameObject AddPlayer(Vector3 pos)
         {
             var player = new GameObject("Player");
             player.tag = "Player";
@@ -187,6 +195,7 @@ namespace Kage.Editor
             cam.transform.localPosition = new Vector3(0f, 1.66f, 0f);
             cam.AddComponent<Camera>();
             cam.AddComponent<AudioListener>();
+            return player;
         }
 
         private static void AddPortal(string name, Vector3 pos, string targetScene, string flagOnEnter)
