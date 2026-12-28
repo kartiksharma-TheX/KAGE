@@ -50,9 +50,12 @@ jobs:
           mkdir -p builds
           /opt/unity/Editor/Unity -batchmode -quit -nographics -logFile /tmp/build-windows.log \
             -projectPath . -executeMethod Kage.Editor.BuildScript.BuildWindows || true
+          echo "::notice::=== build log: scene + build result ==="
+          grep -nE "scene built|BUILD OK|BUILD FAILED|Build Report|result|Result|Failed to|failed" /tmp/build-windows.log | tail -40 | while IFS= read -r l; do echo "::notice::$l"; done
+          echo "::notice::=== build log: last 25 lines ==="
+          tail -25 /tmp/build-windows.log | while IFS= read -r l; do echo "::notice::$l"; done
           if [ ! -f builds/KAGE-Windows-x64/KAGE.exe ]; then
             echo "::error::Windows exe not produced"
-            grep -nE "error|Error|BUILD FAILED|Exception" /tmp/build-windows.log | tail -30 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           fi
           echo "::notice::Windows build produced"
