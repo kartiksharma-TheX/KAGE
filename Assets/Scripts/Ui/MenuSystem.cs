@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Kage.Save;
 
 namespace Kage.Ui
 {
@@ -54,10 +55,10 @@ namespace Kage.Ui
             Wire(backFromAccessibilityButton, () => BackToPauseOrMain());
 
             // Accessibility toggles persist via PlayerPrefs.
-            Wire(subtitlesToggle, () => PlayerPrefs.SetInt("kage_subtitles", subtitlesToggle.isOn ? 1 : 0));
-            Wire(highContrastToggle, () => PlayerPrefs.SetInt("kage_highcontrast", highContrastToggle.isOn ? 1 : 0));
-            Wire(reducedMotionToggle, () => PlayerPrefs.SetInt("kage_reducedmotion", reducedMotionToggle.isOn ? 1 : 0));
-            Wire(largeTextToggle, () => PlayerPrefs.SetInt("kage_largetext", largeTextToggle.isOn ? 1 : 0));
+            WireToggle(subtitlesToggle, on => PlayerPrefs.SetInt("kage_subtitles", on ? 1 : 0));
+            WireToggle(highContrastToggle, on => PlayerPrefs.SetInt("kage_highcontrast", on ? 1 : 0));
+            WireToggle(reducedMotionToggle, on => PlayerPrefs.SetInt("kage_reducedmotion", on ? 1 : 0));
+            WireToggle(largeTextToggle, on => PlayerPrefs.SetInt("kage_largetext", on ? 1 : 0));
 
             LoadSettingsIntoToggles();
         }
@@ -67,6 +68,13 @@ namespace Kage.Ui
             if (button == null) return;
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => action());
+        }
+
+        private static void WireToggle(Toggle toggle, System.Action<bool> action)
+        {
+            if (toggle == null) return;
+            toggle.onValueChanged.RemoveAllListeners();
+            toggle.onValueChanged.AddListener(action);
         }
 
         private void LoadSettingsIntoToggles()

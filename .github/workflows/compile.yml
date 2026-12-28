@@ -30,13 +30,12 @@ jobs:
       - name: Activate licence (self-contained)
         if: always()
         run: |
-          set -uo pipefail
           CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
           LICDIR=/root/.local/share/unity3d/Unity
           mkdir -p "$LICDIR"
           LOG=/tmp/lic-activate.log
           : > "$LOG"
-          if [ -n "$UNITY_LICENSE" ]; then
+          if [ -n "${UNITY_LICENSE:-}" ]; then
             printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
             echo "::notice::using UNITY_LICENSE secret"
           else
@@ -44,14 +43,15 @@ jobs:
             "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
               --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
-          # Report where the licence landed (diagnostic). Unity itself is the real licence test:
-          # if there is no valid licence, the test step fails with a licence error we can read.
-          echo "::notice::licence files found:"
-          find /root /home /tmp -name "*.ulf" 2>/dev/null | while IFS= read -r f; do echo "::notice::  $f"; done
-          if ! find /root /home /tmp -name "*.ulf" 2>/dev/null | grep -q .; then
-            echo "::warning::no .ulf on disk after activation; proceeding (Unity will report if unlicensed)"
-            tail -15 "$LOG" | while IFS= read -r l; do echo "::notice::$l"; done
+          # Diagnostic only — Unity itself is the real licence test (step 5). Never fail here.
+          echo "::notice::licence files on disk:"
+          find /root /tmp -name "*.ulf" 2>/dev/null | while IFS= read -r f; do echo "::notice::  $f"; done || true
+          FOUND=$(find /root /tmp -name "*.ulf" 2>/dev/null | head -1 || true)
+          if [ -z "$FOUND" ]; then
+            echo "::warning::no .ulf found after activation; proceeding (Unity will report if unlicensed)"
+            tail -15 "$LOG" 2>/dev/null | while IFS= read -r l; do echo "::notice::$l"; done || true
           fi
+          exit 0
 
       - name: Run EditMode tests
         if: always()
@@ -89,13 +89,12 @@ jobs:
       - name: Activate licence (self-contained)
         if: always()
         run: |
-          set -uo pipefail
           CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
           LICDIR=/root/.local/share/unity3d/Unity
           mkdir -p "$LICDIR"
           LOG=/tmp/lic-activate.log
           : > "$LOG"
-          if [ -n "$UNITY_LICENSE" ]; then
+          if [ -n "${UNITY_LICENSE:-}" ]; then
             printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
             echo "::notice::using UNITY_LICENSE secret"
           else
@@ -103,12 +102,14 @@ jobs:
             "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
               --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
-          echo "::notice::licence files found:"
-          find /root /home /tmp -name "*.ulf" 2>/dev/null | while IFS= read -r f; do echo "::notice::  $f"; done
-          if ! find /root /home /tmp -name "*.ulf" 2>/dev/null | grep -q .; then
-            echo "::warning::no .ulf on disk after activation; proceeding (Unity will report if unlicensed)"
-            tail -15 "$LOG" | while IFS= read -r l; do echo "::notice::$l"; done
+          echo "::notice::licence files on disk:"
+          find /root /tmp -name "*.ulf" 2>/dev/null | while IFS= read -r f; do echo "::notice::  $f"; done || true
+          FOUND=$(find /root /tmp -name "*.ulf" 2>/dev/null | head -1 || true)
+          if [ -z "$FOUND" ]; then
+            echo "::warning::no .ulf found after activation; proceeding (Unity will report if unlicensed)"
+            tail -15 "$LOG" 2>/dev/null | while IFS= read -r l; do echo "::notice::$l"; done || true
           fi
+          exit 0
 
       - name: Run PlayMode tests
         if: always()

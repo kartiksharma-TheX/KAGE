@@ -27,13 +27,12 @@ namespace Kage.Save
             if (_fired || !other.CompareTag("Player")) return;
             _fired = true;
 
+            Vector3 pos = other.transform.position;
             var data = new SaveData
             {
-                sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
-                playerPosition = other.transform.position,
-                playerRotation = other.transform.rotation,
                 checkpointId = checkpointId,
-                playTimeSeconds = Time.time,
+                playerPosition = new float[] { pos.x, pos.y, pos.z },
+                playerYaw = other.transform.eulerAngles.y,
             };
 
             if (autoSave) SaveSystem.Save(slot, data);

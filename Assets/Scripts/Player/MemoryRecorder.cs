@@ -68,7 +68,7 @@ namespace Kage.Player
             }
         }
 
-        private static bool HasClueFlag(SaveData data)
+        private bool HasClueFlag(SaveData data)
         {
             if (data.collectedItems == null) return false;
             foreach (var id in data.collectedItems)

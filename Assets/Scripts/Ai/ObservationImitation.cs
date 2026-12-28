@@ -175,7 +175,7 @@ namespace Kage.Ai
         {
             return !Physics.Raycast(transform.position, (target - transform.position).normalized,
                                     Vector3.Distance(transform.position, target),
-                                    1u << LayerMask.NameToLayer("KageVision"),
+                                    (int)(1u << LayerMask.NameToLayer("KageVision")),
                                     QueryTriggerInteraction.Collide);
         }
 
