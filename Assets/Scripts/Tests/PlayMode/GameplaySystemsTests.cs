@@ -96,6 +96,7 @@ namespace Kage.Tests.PlayMode
             Vector3 twice = puzzle.MirrorPoint(mirrored);
             Assert.AreEqual(p, twice, "double mirror should return the original point");
             Object.Destroy(mirror);
+            yield return null;
         }
     }
 }
