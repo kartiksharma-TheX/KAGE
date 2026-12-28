@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "materials": {
+    "plinth_paint": {
+      "label": "Off-white plinth paint",
+      "class": "dielectric",
+      "principled": {"Base Color": [0.72, 0.7, 0.66], "Roughness": 0.45},
+      "wear": {"smudge_m": 0.03, "smudge_roughness": 0.08}
+    },
+    "brass_ring": {
+      "label": "Satin brass",
+      "class": "metal",
+      "principled": {"Base Color": [0.91, 0.778, 0.423], "Metallic": 1.0, "Roughness": 0.28}
+    }
+  }
+}

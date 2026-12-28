@@ -1,0 +1,119 @@
+{
+  "repo": "lavenderdotpet/CC0-Public-Domain-Sounds",
+  "licence_name": "CC0 1.0 Universal",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)",
+  "note": "Curated picks only; see manifest reviewer_notes for per-item caveats.",
+  "items": [
+    {
+      "asset_id": "KAGE_AUD_TP_DOOR_01",
+      "asset_name": "door_01",
+      "source_path": "100-CC0-SFX/door_01.ogg",
+      "blob_sha": "40952ee0fbc5bcb7347d2e116a0209f56db98ab0",
+      "project_path": "Assets/Audio/ThirdParty/100-CC0-SFX/door_01.ogg",
+      "purpose": "CC0 door slide/handle",
+      "review_status": "cleared",
+      "caveat": "",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_BELL_03",
+      "asset_name": "bell_03",
+      "source_path": "100-CC0-SFX/bell_03.ogg",
+      "blob_sha": "4e25155438c84d090b4659a4cfac83268f7ec807",
+      "project_path": "Assets/Audio/ThirdParty/100-CC0-SFX/bell_03.ogg",
+      "purpose": "Temple bell, distant layer",
+      "review_status": "cleared",
+      "caveat": "",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_THUNDER_01",
+      "asset_name": "sfx100v2_thunder_01",
+      "source_path": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+      "blob_sha": "1053d6b3382af66c167a48f4969cecfcffe9ea4b",
+      "project_path": "Assets/Audio/ThirdParty/100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+      "purpose": "Distant thunder bed",
+      "review_status": "cleared",
+      "caveat": "",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_HISS_01",
+      "asset_name": "Hiss1",
+      "source_path": "MMRetroArcadeSoundsPack1_0_5/Misc/wav/Hiss1.wav",
+      "blob_sha": "cf093aed4a368af913ddebed683b044bfe1aca98",
+      "project_path": "Assets/Audio/ThirdParty/MMRetroArcadeSoundsPac/Hiss1.wav",
+      "purpose": "Cassette hiss layer",
+      "review_status": "cleared",
+      "caveat": "",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_STEP_WARFORK",
+      "asset_name": "ft_step2",
+      "source_path": "warfork-cc0/sounds/world/ft_step2.ogg",
+      "blob_sha": "4b1abea89a62b2684830056646d71f2546cdc1bd",
+      "project_path": "Assets/Audio/ThirdParty/warfork-cc0/ft_step2.ogg",
+      "purpose": "Footstep variant",
+      "review_status": "cleared",
+      "caveat": "",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_ROOMNOISE",
+      "asset_name": "Ambient Noise 1",
+      "source_path": "Micro Pack - Record Fuzzies/Ambient Noise 1.wav",
+      "blob_sha": "a5b3475c469764a066ec6a138ec555262c2eb33d",
+      "project_path": "Assets/Audio/ThirdParty/Micro_Pack_-_Record_Fu/Ambient Noise 1.wav",
+      "purpose": "Room tone / tape bed",
+      "review_status": "pending",
+      "caveat": "CAVEAT: repo-level CC0 claim only; underlying pack authors not independently verified. Human review required before commercial release.",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_RAIN_DOWNPOUR",
+      "asset_name": "2022-09-14 Waiting For the Rain - Downpour",
+      "source_path": "BB_2HTC Samples Vol 4/Loops/2022-09-14 Waiting For the Rain - Downpour.wav",
+      "blob_sha": "89c9133ea7823cb9530375d5f4cf7d676594e445",
+      "project_path": "Assets/Audio/ThirdParty/BB_2HTC_Samples_Vol_4/2022-09-14 Waiting For the Rain - Downpour.wav",
+      "purpose": "Rain bed reference",
+      "review_status": "pending",
+      "caveat": "CAVEAT: repo-level CC0 claim only; underlying pack authors not independently verified. Human review required before commercial release.",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_RIVER",
+      "asset_name": "2023-03-07 Geomorphology - Winding River",
+      "source_path": "BB_2HTC Samples Vol 4/Loops/2023-03-07 Geomorphology - Winding River.wav",
+      "blob_sha": "5172c51c6ec55c3c89cf4da6d4c95ea9d4ee292c",
+      "project_path": "Assets/Audio/ThirdParty/BB_2HTC_Samples_Vol_4/2023-03-07 Geomorphology - Winding River.wav",
+      "purpose": "Water bed reference",
+      "review_status": "pending",
+      "caveat": "CAVEAT: repo-level CC0 claim only; underlying pack authors not independently verified. Human review required before commercial release.",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_LEAVES",
+      "asset_name": "2023-04-12 The Drowned Forest - Falling Leaves",
+      "source_path": "BB_2HTC Samples Vol 4/Pads/2023-04-12 The Drowned Forest - Falling Leaves.wav",
+      "blob_sha": "e3341a7fb730ea5dc2f177a394f4e9e02812f892",
+      "project_path": "Assets/Audio/ThirdParty/BB_2HTC_Samples_Vol_4/2023-04-12 The Drowned Forest - Falling Leaves.wav",
+      "purpose": "Forest pad reference",
+      "review_status": "pending",
+      "caveat": "CAVEAT: repo-level CC0 claim only; underlying pack authors not independently verified. Human review required before commercial release.",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    },
+    {
+      "asset_id": "KAGE_AUD_TP_DAMPSTEP",
+      "asset_name": "2021-12-30 Moist Alleyway - Dampstep",
+      "source_path": "BB_2HTC Samples Vol 4/Loops/2021-12-30 Moist Alleyway - Dampstep.wav",
+      "blob_sha": "ff7ae41e1fb9ff951347dda1d3f92d0c78b63efc",
+      "project_path": "Assets/Audio/ThirdParty/BB_2HTC_Samples_Vol_4/2021-12-30 Moist Alleyway - Dampstep.wav",
+      "purpose": "Wet footstep reference",
+      "review_status": "pending",
+      "caveat": "CAVEAT: repo-level CC0 claim only; underlying pack authors not independently verified. Human review required before commercial release.",
+      "creator": "lavenderdotpet/CC0-Public-Domain-Sounds (aggregator)"
+    }
+  ]
+}

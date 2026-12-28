@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "materials": {
+    "cg_black": {
+      "label": "Pure black plastic",
+      "class": "dielectric",
+      "principled": {"Base Color": [0.0, 0.0, 0.0], "Roughness": 0.0}
+    },
+    "half_metal": {
+      "label": "Semi-metallic paint",
+      "class": "dielectric",
+      "principled": {"Base Color": [0.95, 0.95, 0.95], "Metallic": 0.5}
+    },
+    "dark_gold": {
+      "label": "Gold typed as hex into a linear field",
+      "class": "metal",
+      "principled": {"Base Color": [0.55, 0.35, 0.08], "Metallic": 1.0, "Roughness": 0.2}
+    }
+  }
+}
