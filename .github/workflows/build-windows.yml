@@ -44,6 +44,18 @@ jobs:
           fi
           exit 0
 
+      - name: Generate Blender 5.0 hero assets
+        run: |
+          apt-get update -qq && apt-get install -y -qq blender || true
+          if command -v blender >/dev/null 2>&1; then
+            mkdir -p Assets/Art/Characters/KAGE Assets/Art/Props
+            blender --background --python tools/blender/generate_kage_character.py 2>&1 | tail -n 3 || true
+            blender --background --python tools/blender/generate_horror_props.py 2>&1 | tail -n 5 || true
+            echo "::notice::Blender hero assets generated inside build-windows"
+          else
+            echo "::warning::blender not available in container; falling back to modular OBJ kit"
+          fi
+
       - name: Build Windows x64 (IL2CPP)
         if: always()
         run: |

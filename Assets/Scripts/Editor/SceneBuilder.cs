@@ -111,6 +111,22 @@ namespace Kage.Editor
             return mat;
         }
 
+        private static GameObject PlaceBlenderProp(string assetPath, string name, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, Transform parent)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            if (prefab == null) return null;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = name;
+            go.transform.SetParent(parent);
+            go.transform.position = pos;
+            go.transform.rotation = rot;
+            go.transform.localScale = scale;
+            if (mat != null)
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterial = mat;
+            return go;
+        }
+
         private static GameObject PlaceKitPiece(string kitName, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, Transform parent)
         {
             string path = $"Assets/Art/Environments/{kitName}/{kitName}.obj";
@@ -188,14 +204,15 @@ namespace Kage.Editor
             wallR.transform.localScale = new Vector3(0.8f, 3.6f, 36f);
             wallR.GetComponent<Renderer>().sharedMaterial = matConcrete;
 
-            // Lantern pools guiding the player down the street
+            // Lantern pools guiding the player down the street (Blender Tōrō hero prop when available)
             float[] lanternZ = { 10f, 2f, -5f };
             var lights = new Light[lanternZ.Length];
             for (int i = 0; i < lanternZ.Length; i++)
             {
                 float side = (i % 2 == 0) ? -4.5f : 4.5f;
                 var lPos = new Vector3(side, 0f, lanternZ[i]);
-                PlaceKitPiece("M_Lantern", lPos, Quaternion.identity, Vector3.one, matMetal, env);
+                if (PlaceBlenderProp("Assets/Art/Props/Stone_Lantern_Toro.obj", $"Toro_Lantern_{i}", lPos, Quaternion.identity, Vector3.one, matConcrete, env) == null)
+                    PlaceKitPiece("M_Lantern", lPos, Quaternion.identity, Vector3.one, matMetal, env);
 
                 var bulb = new GameObject($"Lantern_Light_{i}");
                 bulb.transform.SetParent(env);
@@ -207,6 +224,9 @@ namespace Kage.Editor
                 pt.range = 10f;
                 lights[i] = pt;
             }
+
+            // Blender-generated Japanese Torii gate framing the shrine approach
+            PlaceBlenderProp("Assets/Art/Props/Shrine_Torii.obj", "Shrine_Torii_Gate", new Vector3(0f, 0f, -6.5f), Quaternion.identity, Vector3.one, matCedar, env);
 
             // Mirror house / shrine at the end of the street using the modular Japanese OBJ kit
             var shrine = new GameObject("Mirror_Shrine").transform;
@@ -310,6 +330,7 @@ namespace Kage.Editor
             var mr = mirror.AddComponent<MeshRenderer>();
             if (frameMat != null) mr.sharedMaterial = frameMat;
             mirror.AddComponent<ReflectionPuzzle>();
+            PlaceBlenderProp("Assets/Art/Props/Mirror_OrnateFrame.obj", "Mirror_Ornate_Frame", Vector3.zero, Quaternion.identity, Vector3.one, frameMat, mirror.transform);
             return mirror;
         }
 
