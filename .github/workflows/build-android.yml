@@ -58,6 +58,14 @@ jobs:
           fi
           echo "::notice::APK built"
 
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-android-log
+          path: /tmp/build-android.log
+          if-no-files-found: ignore
+
       - name: Upload APK artifact
         if: always()
         uses: actions/upload-artifact@v4
