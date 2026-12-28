@@ -63,7 +63,6 @@ namespace Kage.Editor
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Street_Ground";
             ground.transform.localScale = new Vector3(6f, 1f, 6f); // 60m x 60m
-            ground.tag = "SurfaceGravel";
 
             // A row of simple house volumes (kit pieces are swapped in by artists later).
             for (int i = 0; i < 5; i++)
