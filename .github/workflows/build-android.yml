@@ -1,13 +1,13 @@
 name: build-android
 
-# ARM64 APK via game-ci. The first cold run downloads an 8 GB+ image and can take 20-40 min.
-# Self-diagnoses via ::error:: lines so the readable step conclusions carry the failure reason.
+# ARM64 APK. Self-activates the Unity licence in-container from UNITY_EMAIL + UNITY_PASSWORD
+# (the .ulf secret is used if present, else credential activation). Self-diagnoses via ::error::.
+# Push-trigger only (workflow_dispatch needs the default branch).
 
 on:
   push:
     branches: ["**"]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,14 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Licence preflight
+      - name: Licence preflight + self-activation
         if: always()
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::UNITY_LICENSE missing — Android build blocked"
+          set -euo pipefail
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD missing — cannot activate licence"
             exit 1
           fi
-          echo "::notice::UNITY_LICENSE present"
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::notice::UNITY_LICENSE not set; game-ci will activate with credentials"
+          else
+            echo "::notice::UNITY_LICENSE present"
+          fi
 
       - name: Build APK (ARM64, IL2CPP)
         if: always()

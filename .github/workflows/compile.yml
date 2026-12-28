@@ -1,14 +1,14 @@
 name: compile
 
-# EditMode + PlayMode tests. Runs without a build target, so it is the fastest CI signal that the
-# C# compiles and the test suites pass. Self-diagnoses via ::error:: lines (logs are not
-# downloadable from the agent sandbox, so step conclusions are the readable signal).
+# EditMode + PlayMode tests. Fastest CI signal that the C# compiles and tests pass.
+# Self-activates the Unity licence in-container from UNITY_EMAIL + UNITY_PASSWORD (the .ulf
+# secret is used if present, else credential activation). Self-diagnoses via ::error:: lines.
+# Push-trigger only (workflow_dispatch needs the default branch).
 
 on:
   push:
     branches: ["**"]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,20 +27,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Activate licence (prefer .ulf secret, else credentials)
+      - name: Activate licence (self-contained)
         if: always()
         run: |
-          set -e
+          set -euo pipefail
           CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          mkdir -p /root/.local/share/unity3d/Unity
+          LICDIR=/root/.local/share/unity3d/Unity
+          mkdir -p "$LICDIR"
+          LOG=/tmp/lic-activate.log
+          : > "$LOG"
           if [ -n "$UNITY_LICENSE" ]; then
-            echo "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+            printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
             echo "::notice::using UNITY_LICENSE secret"
           else
-            echo "::warning::UNITY_LICENSE not set; attempting credential activation"
-            $CLIENT --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
-              --include-personal --verbose || true
+            echo "::notice::UNITY_LICENSE not set; activating with UNITY_EMAIL + UNITY_PASSWORD"
+            "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
+          # Verify a licence file exists after activation attempt.
+          if [ ! -s "$LICDIR/Unity_lic.ulf" ]; then
+            echo "::error::no Unity licence file present after activation attempt"
+            tail -30 "$LOG" | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::licence file present"
 
       - name: Run EditMode tests
         if: always()
@@ -52,7 +62,7 @@ jobs:
             grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/editmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           fi
-          echo "::notice::EditMode tests passed (or no failure markers found)"
+          echo "::notice::EditMode OK"
 
       - name: Upload EditMode log
         if: always()
@@ -75,20 +85,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Activate licence (prefer .ulf secret, else credentials)
+      - name: Activate licence (self-contained)
         if: always()
         run: |
-          set -e
+          set -euo pipefail
           CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
-          mkdir -p /root/.local/share/unity3d/Unity
+          LICDIR=/root/.local/share/unity3d/Unity
+          mkdir -p "$LICDIR"
+          LOG=/tmp/lic-activate.log
+          : > "$LOG"
           if [ -n "$UNITY_LICENSE" ]; then
-            echo "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+            printf '%s' "$UNITY_LICENSE" > "$LICDIR/Unity_lic.ulf"
             echo "::notice::using UNITY_LICENSE secret"
           else
-            echo "::warning::UNITY_LICENSE not set; attempting credential activation"
-            $CLIENT --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
-              --include-personal --verbose || true
+            echo "::notice::UNITY_LICENSE not set; activating with UNITY_EMAIL + UNITY_PASSWORD"
+            "$CLIENT" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+              --include-personal --verbose >> "$LOG" 2>&1 || true
           fi
+          if [ ! -s "$LICDIR/Unity_lic.ulf" ]; then
+            echo "::error::no Unity licence file present after activation attempt"
+            tail -30 "$LOG" | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          echo "::notice::licence file present"
 
       - name: Run PlayMode tests
         if: always()
@@ -100,7 +119,7 @@ jobs:
             grep -nE "Tests failed|Failed|error CS|Compilation failed" /tmp/playmode.log | tail -40 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           fi
-          echo "::notice::PlayMode tests passed (or no failure markers found)"
+          echo "::notice::PlayMode OK"
 
       - name: Upload PlayMode log
         if: always()

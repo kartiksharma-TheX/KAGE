@@ -1,13 +1,14 @@
 name: build-windows
 
-# Windows x64 IL2CPP build via game-ci on a Windows runner (MSVC toolchain).
-# Self-diagnoses via ::error:: lines so the readable step conclusions carry the failure reason.
+# Windows x64 IL2CPP via game-ci on a Windows runner (MSVC toolchain). game-ci activates the
+# Unity licence in-container from UNITY_EMAIL + UNITY_PASSWORD (the .ulf secret is used if
+# present, else credential activation). Self-diagnoses via ::error::.
+# Push-trigger only (workflow_dispatch needs the default branch).
 
 on:
   push:
     branches: ["**"]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,11 +28,15 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::UNITY_LICENSE missing — Windows build blocked"
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD missing — cannot activate licence"
             exit 1
           fi
-          echo "::notice::UNITY_LICENSE present"
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::notice::UNITY_LICENSE not set; game-ci will activate with credentials"
+          else
+            echo "::notice::UNITY_LICENSE present"
+          fi
 
       - name: Build Windows x64 (IL2CPP)
         if: always()
