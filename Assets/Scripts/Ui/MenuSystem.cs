@@ -74,7 +74,7 @@ namespace Kage.Ui
         {
             if (toggle == null) return;
             toggle.onValueChanged.RemoveAllListeners();
-            toggle.onValueChanged.AddListener(action);
+            toggle.onValueChanged.AddListener(value => action(value));
         }
 
         private void LoadSettingsIntoToggles()
